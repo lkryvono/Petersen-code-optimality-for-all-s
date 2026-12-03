@@ -1,0 +1,57 @@
+name = "Petersen"
+version = "0.1.0"
+defaultTargets = ["Showcase", "Showcase_WithProofs"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "db584cd6d46c92f209a44c0f1c829460d327499d"
+
+[[lean_lib]]
+name = "CAPNumeral"
+srcDir = "LeanCode"
+precompileModules = true
+
+[[lean_lib]]
+name = "CAP"
+srcDir = "LeanCode"
+globs = ["CAP.+"]
+
+[[lean_lib]]
+name = "N14"
+srcDir = "LeanCode"
+globs = ["N14.+"]
+
+[[lean_lib]]
+name = "S3N10"
+srcDir = "LeanCode"
+globs = ["S3N10.+"]
+
+[[lean_lib]]
+name = "Certificates"
+globs = ["Certificates.+"]
+weakLeanArgs = ["-j1"]
+
+[[lean_lib]]
+name = "PowerLift"
+srcDir = "LeanCode"
+
+[[lean_lib]]
+name = "MatrixChecks"
+srcDir = "LeanCode"
+
+[[lean_lib]]
+name = "RieszProof"
+srcDir = "LeanCode"
+globs = ["RieszProof.+"]
+
+[[lean_lib]]
+name = "Subharmonic"
+srcDir = "LeanCode"
+globs = ["Subharmonic.+"]
+
+[[lean_lib]]
+name = "Showcase_WithProofs"
+
+[[lean_lib]]
+name = "Showcase"
