@@ -1,0 +1,1162 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+
+\numberwithin{equation}{section}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+% a statement that is verified by a finite exact computation
+\newtheorem{computation}[theorem]{Computational statement}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\tolerance=3000
+\emergencystretch=3em
+\setcounter{tocdepth}{1}
+
+\def\R{{\mathbb R}}
+\def\Q{{\mathbb Q}}
+\def\Z{{\mathbb Z}}
+\def\N{{\mathbb N}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\Frob}{\mathrm{F}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\sumij}{\sum_{i<j}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+% the name of a theorem or of a definition of Lean; a line may be broken after an underscore
+\newcommand{\lean}[1]{{\ttfamily\hyphenchar\font=-1 \def\_{\textunderscore\penalty300\hskip0pt\relax}#1}}
+% a file name or a path, which is broken after a slash only
+\makeatletter
+\DeclareRobustCommand{\file}[1]{\file@split#1/\@nil}
+\def\file@split#1/#2\@nil{\def\file@a{#2}\def\file@b{/}%
+  \ifx\file@a\@empty \mbox{\nolinkurl{#1}}%
+  \else \mbox{\nolinkurl{#1/}}\ifx\file@a\file@b \else \penalty200 \file@split#2\@nil\fi\fi}
+\makeatother
+\DeclareMathOperator{\tr}{tr}
+% the cells of the harmonic proof
+\newcommand{\cS}[1]{\mathrm{S}_{#1}}
+\newcommand{\cP}{\mathrm{P}}
+\newcommand{\cQ}{\mathrm{Q}}
+\newcommand{\cK}{\mathrm{K}}
+\newcommand{\cX}{\mathrm{X}}
+\newcommand{\cE}{\mathrm{E}}
+% the name of a cell, as in the Lean files
+\newcommand{\cell}[1]{\textup{\texttt{#1}}}
+% the detailed version of the proof
+\newcommand{\D}[1]{\cite[#1]{D}}
+
+\begin{document}
+
+\title[Riesz energies of ten points on the three-sphere: the proof in Lean]{The minimal Riesz energies of ten points\\ on the three-sphere:\\ the analytic arguments of the proof in Lean}
+
+\date{December 2026}
+
+\begin{abstract}
+Among the configurations of ten points on the sphere $\Sph^3$, up to congruence, two regular pentagons on orthogonal great circles are the unique minimizer of the Riesz $s$-energy for $-2 < s < 2$, the Petersen code is the unique minimizer for $s > 2$, and these two configurations are the minimizers for $s = 2$. This theorem is verified in Lean. Its proof combines certificates, which the kernel of Lean checks, with analytic arguments. This note describes the proof in the form in which Lean verifies it: the theorem, the statements that Lean takes from the certificates, and the analytic arguments that derive the theorem from them. The evaluations of explicit numerical expressions are omitted; the file \file{detailed_proof.pdf} contains them.
+\end{abstract}
+
+\maketitle
+
+\section{The theorem}\label{sec:theorem}
+
+A \emph{configuration} is a family $X = (x_0, \dots, x_9)$ of ten points of the unit sphere $\Sph^3 \subseteq \R^4$. For a real number $s$ let
+\begin{equation}\label{eq:potential}
+\phi_s(r) =
+\begin{cases}
+-r^{-s}, & s < 0, \\
+-\log r, & s = 0, \\
+\phantom{-}r^{-s}, & s > 0,
+\end{cases}
+\qquad\qquad
+E_s(X) = \sum_{i<j} \phi_s\bigl( |x_i - x_j| \bigr) .
+\end{equation}
+The number $E_s(X)$ is the \emph{signed Riesz energy} of $X$ with the exponent $s$; the sum has one term for each of the $45$ pairs of points. For $s > 0$ it is the Riesz energy, for $s = 2$ the harmonic energy, and for $s = 0$ the logarithmic energy; for $s < 0$ a configuration minimizes $E_s$ if and only if it maximizes the sum of the powers $|x_i - x_j|^{|s|}$ of its distances. A configuration is \emph{admissible} for $s$ if $s < 0$ or if its ten points are distinct. Two configurations $X$ and $Y$ are \emph{congruent}, $X \cong Y$, if there are an orthogonal matrix $U$ and a permutation $\sigma$ of the labels with $x_i = U y_{\sigma(i)}$ for all $i$. The theorem concerns two configurations.
+
+\emph{The Petersen code $P = (p_0, \dots, p_9)$.} The points $v_0 = ( 1, 1, 1, -\tfrac{1}{\sqrt 5} )$, $v_1 = ( 1, -1, -1, -\tfrac{1}{\sqrt 5} )$, $v_2 = ( -1, 1, -1, -\tfrac{1}{\sqrt 5} )$, $v_3 = ( -1, -1, 1, -\tfrac{1}{\sqrt 5} )$ and $v_4 = ( 0, 0, 0, \tfrac{4}{\sqrt 5} )$ are the vertices of a regular simplex of $\R^4$ with the centre $0$. The configuration $P$ has one point for every edge of the simplex, the point $(v_a + v_b) / |v_a + v_b|$ in the direction of its midpoint, in the order $ab = 01, 02, 03, 04, 12, 13, 14, 23, 24, 34$ of the edges. Two points of $P$ have the inner product $-\tfrac23$ if their edges have no common vertex, and $\tfrac16$ otherwise. The $15$ pairs of the first kind are the edges of the Petersen graph.
+
+\emph{The two orthogonal pentagons $Q = (q_0, \dots, q_9)$.} Its points are $q_k = \bigl( \cos \tfrac{2 \pi k}{5}, \sin \tfrac{2 \pi k}{5}, 0, 0 \bigr)$ and $q_{5+k} = \bigl( 0, 0, \cos \tfrac{2 \pi k}{5}, \sin \tfrac{2 \pi k}{5} \bigr)$ for $k = 0, \dots, 4$: a regular pentagon on a great circle, and a regular pentagon on the great circle of the orthogonal plane.
+
+\begin{theorem}\label{thm:main}
+Let $s > -2$ be a real number, let $a = \tfrac12 (5 - \sqrt 5)$ and $b = \tfrac12 (5 + \sqrt 5)$, and let
+\begin{equation}\label{eq:mQmP}
+m_Q(s) = 10 \, \phi_s\bigl(\sqrt{a}\bigr) + 25 \, \phi_s\bigl(\sqrt{2}\bigr) + 10 \, \phi_s\bigl(\sqrt{b}\bigr) , \qquad
+m_P(s) = 15 \, \bigl( \tfrac{10}{3} \bigr)^{-s/2} + 30 \, \bigl( \tfrac{5}{3} \bigr)^{-s/2} .
+\end{equation}
+The configurations $P$ and $Q$ consist of ten distinct points of $\Sph^3$, and they are not congruent. Let $X$ be a configuration that is admissible for $s$, and let $m(s) = m_Q(s)$ for $s < 2$, $m(2) = \tfrac{45}{2}$, and $m(s) = m_P(s)$ for $s > 2$. Then
+$$
+E_s(X) \geq m(s) ,
+$$
+and equality holds if and only if $X \cong Q$ in the case $-2 < s < 2$, if and only if $X \cong P$ or $X \cong Q$ in the case $s = 2$, and if and only if $X \cong P$ in the case $s > 2$.
+\end{theorem}
+
+Here $m_Q(s) = E_s(Q)$ for every $s$, $m_P(s) = E_s(P)$ for $s > 0$, and $m_Q(2) = m_P(2) = \tfrac{45}{2}$ (Lemma \ref{lem:reference}). In Lean, Theorem \ref{thm:main} is the theorem \lean{PetersenRiesz.riesz\_minimizers} of the file \file{Showcase.lean}; Section \ref{sec:lean} names the theorems of Lean of all statements of this note.
+
+\subsection*{The structure of the proof}\label{sec:structure}
+Theorem \ref{thm:main} consists of three theorems, one for each case of the exponent. \emph{The exponent $s = 2$} is the harmonic theorem of \cite{H10} (Theorem \ref{thm:harmonic}). The other two cases also use the steps of its proof: a cover of the configurations of small harmonic energy by $82$ cells, a certificate of a three-point bound for each cell, which bounds the harmonic energy from below on $80$ of the cells and bounds a penalty on the other two, and a local estimate at $P$ and at $Q$. Section \ref{sec:harmonic} states them.
+
+\emph{The exponents $s = 2p > 2$} (Theorem \ref{thm:super}, Sections \ref{sec:super} to \ref{sec:outer}). The potential $|x_i - x_j|^{-2p}$ is compared with an interpolant at the two inner products of $P$ in which the harmonic potential has a positive coefficient. This bounds the excess $E_{2p}(X) - E_{2p}(P)$, divided by a positive factor, from below by the harmonic excess and a nonnegative sum over the pairs, minus multiples of the frame defect and of the centroid defect. A conformal estimate controls the centroid defect. A second comparison, in which the seventh power of $1 + \langle x_i, x_j \rangle$ joins the interpolation, removes the frame defect; it uses that $P$ minimizes the sums of the powers $(1 + \langle x_i, x_j \rangle)^n$, $n \geq 7$, which is a three-point bound with a certificate of its own. What remains is proved separately on five ranges of $p$: up to $p = 2.70$ on the cells of the harmonic proof, from their certificates, and for larger $p$ by estimates of the sums over the pairs, which use the cells only through the margins of the slabs.
+
+\emph{The exponents $-2 < s < 2$} (Theorem \ref{thm:sub}, Sections \ref{sec:sub} to \ref{sec:total}). The potential is, up to a positive factor and a constant, a positive average of the functions $z / (1 - a z)$, $0 < a < 1$, of $z = \tfrac12 (1 + \langle x_i, x_j \rangle)$, so it suffices to prove an inequality for each $a$. An interpolation at the three inner products of $Q$ and six moment inequalities prove it for $a \leq \tfrac{40}{61}$. For larger $a$ the harmonic potential joins the interpolation, and for configurations with all inner products less than $\tfrac12$ the inequalities for all $a$ follow from one inequality between the harmonic excess and the energy with the exponent $4$. This inequality is proved on the two cells of the harmonic proof that contain $P$ and $Q$. On the other $80$ cells the harmonic excess of such a configuration exceeds $\tfrac{9}{20000}$, and a comparison of power series replaces the functions $z / (1 - a z)$. A configuration with an inner product of at least $\tfrac12$ is treated separately.
+
+\subsection*{Conventions}\label{sec:conventions}
+A \emph{computational statement} is a statement that the kernel of Lean verifies by an exact computation with integers and rational numbers on a certificate: the positivity of an explicit polynomial on a box, an identity between explicit polynomials, the positive definiteness of an explicit matrix. They are the computer-assisted part of the proof; we state them where they are used and do not describe the certificates. All other statements are the analytic part, and we give their proofs, except for some statements of the harmonic proof in Section \ref{sec:harmonic}, which are proved in \cite{H10}. In these proofs we omit the evaluation of explicit numerical expressions; ``a computation gives'' refers to such an evaluation, which Lean carries out.
+
+The detailed version \cite{D} contains the same proof with all computations and a description of the certificates. A number that is written as a finite decimal, such as $.57$ or $1.005$, is the rational number with this decimal expansion, and all inequalities between such numbers are meant, and proved, exactly.
+
+\section{Notation and preliminaries}\label{sec:prelim}
+
+\subsection*{Notation}\label{sec:notation}
+Let $X = (x_0, \dots, x_9)$ be a configuration. We write $t_{ij} = \langle x_i, x_j \rangle$, so that $|x_i - x_j|^2 = 2 \, (1 - t_{ij})$, and $t_{ij} \in [-1, 1)$ for $i \neq j$ if the points are distinct. A sum $\sum_{i<j}$ is a sum over the $45$ pairs of labels. Let
+\begin{equation}\label{eq:SmCF}
+m = \sum_i x_i , \qquad C = |m|^2 , \qquad S = \sum_i x_i x_i^{T} , \qquad F = \bigl\| S - \tfrac52 I \bigr\|_{\Frob}^2 = \tr (S^2) - 25 ,
+\end{equation}
+with the Frobenius norm. We call $C$ the \emph{centroid defect}, $S$ the \emph{frame operator} and $F$ the \emph{frame defect}; a configuration with $F = 0$, that is, with $S = \tfrac52 I$, is a \emph{tight frame}. The harmonic potential as a function of the inner product, the harmonic energy, and the \emph{harmonic excess} of a configuration of distinct points are
+\begin{equation}\label{eq:H}
+w(t) = \frac{1}{2 \, (1 - t)} , \qquad E_2(X) = \sum_{i<j} w(t_{ij}) , \qquad H = H(X) = E_2(X) - \tfrac{45}{2} .
+\end{equation}
+The two inner products of the Petersen code and the polynomial that vanishes at them are
+\begin{equation}\label{eq:g}
+\alpha = -\tfrac23 , \qquad \beta = \tfrac16 , \qquad g(t) = (t - \alpha)(t - \beta) .
+\end{equation}
+
+\begin{lemma}[Pair sums]\label{lem:pairsums}
+Let $X$ be a configuration, let $e \in \R^4$ be a unit vector, and let $a_i = \langle e, x_i \rangle$ and $\mu = \langle e, S e \rangle = \sum_i a_i^2$. Then
+\begin{gather}
+\sum_{i<j} t_{ij} = \frac{C - 10}{2} , \qquad \sum_{i<j} t_{ij}^2 = \frac{F + 15}{2} , \label{eq:pairsums} \\
+\sum_{i<j} (x_i + x_j) = 9 \, m , \qquad \sum_{i<j} t_{ij} \, (x_i + x_j) = (S - I) \, m , \label{eq:vectorsums} \\
+\sum_{i<j} (a_i + a_j)^2 = 8 \mu + \langle e, m \rangle^2 , \qquad \sum_{i<j} t_{ij} \, a_i a_j = \tfrac12 \bigl( |S e|^2 - \mu \bigr) , \label{eq:directionalsums} \\
+\bigl| \mu - \tfrac52 \bigr| \leq \tfrac12 \sqrt{3 F} . \label{eq:mu}
+\end{gather}
+\end{lemma}
+
+\begin{proof}
+The identities follow from $\sum_{i,j} t_{ij} = C$, from $\sum_{i,j} t_{ij}^2 = \tr (S^2)$, from $\sum_j \langle m, x_j \rangle x_j = S m$ and from $\sum_i a_i x_i = S e$. For \eqref{eq:mu}, $\mu - \tfrac52 = \tr \bigl( (e e^{T} - \tfrac14 I)(S - \tfrac52 I) \bigr)$, and $\| e e^{T} - \tfrac14 I \|_{\Frob}^2 = \tfrac34$.
+\end{proof}
+
+\begin{lemma}[The two configurations]\label{lem:reference}
+\leavevmode
+\begin{enumerate}
+\item[(a)] The points of $P$ are distinct. There are $15$ pairs with the inner product $\alpha = -\tfrac23$ and $30$ pairs with the inner product $\beta = \tfrac16$; the squared distances are $\tfrac{10}{3}$ and $\tfrac53$.
+\item[(b)] The points of $Q$ are distinct. There are $10$ pairs with the inner product $\tfrac14 (\sqrt 5 - 1)$, $10$ pairs with the inner product $-\tfrac14 (\sqrt 5 + 1)$, and $25$ pairs with the inner product $0$; the squared distances are $\tfrac12 (5 - \sqrt 5)$, $\tfrac12 (5 + \sqrt 5)$ and $2$.
+\item[(c)] Both configurations are centred tight frames: $m = 0$ and $S = \tfrac52 I$, hence $C = F = 0$.
+\item[(d)] $E_s(Q) = m_Q(s)$ for every real $s$, $E_s(P) = m_P(s)$ for $s > 0$, and $E_2(P) = E_2(Q) = \tfrac{45}{2}$.
+\item[(e)] The configurations $P$ and $Q$ are not congruent.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+These are computations with the coordinates. For (e), the inner product $0$ occurs in $Q$ and not in $P$.
+\end{proof}
+
+\begin{lemma}[Congruence]\label{lem:congruence}
+Two configurations $X$ and $Y$ are congruent if and only if there is a permutation $\sigma$ of the labels with $\langle x_i, x_j \rangle = \langle y_{\sigma(i)}, y_{\sigma(j)} \rangle$ for all $i$ and $j$.
+\end{lemma}
+
+\begin{proof}
+If the Gram matrices agree after the relabelling, then $\sum_i c_i x_i \mapsto \sum_i c_i y_{\sigma(i)}$ is a well defined linear isometry between the spans, and it extends to an orthogonal map.
+\end{proof}
+
+\begin{lemma}[Positive definite kernels]\label{lem:posdef}
+Let $U_k$ be the Chebyshev polynomial of the second kind of the degree $k$, so that $U_1(t) = 2 t$, $U_2(t) = 4 t^2 - 1$ and $U_3(t) = 8 t^3 - 4 t$. For points $y_1, \dots, y_n$ of $\Sph^3$ and $k \geq 0$,
+\begin{equation}\label{eq:posdef}
+\sum_{i,j = 1}^{n} U_k\bigl( \langle y_i, y_j \rangle \bigr) \geq 0 .
+\end{equation}
+For a configuration, $\sum_{i,j} U_1(t_{ij}) = 2 C$ and $\sum_{i,j} U_2(t_{ij}) = 4 F$.
+\end{lemma}
+
+\begin{proof}
+If $\Sph^3$ is identified with the group $\mathrm{SU}(2)$, then $U_k(\langle x, y \rangle)$ is the character of the irreducible representation $\rho_k$ of the dimension $k + 1$ at $x y^{-1}$. So the sum is $\tr (M M^{*})$ for $M = \sum_i \rho_k(y_i)$.
+\end{proof}
+
+\subsection*{Divided differences}\label{sec:divided}
+Both parts of the proof compare a potential with a function that interpolates it at the inner products of $P$ or of $Q$ with multiplicities. The error of such an interpolation is a divided difference, and its sign is the sign of a derivative. Let $f$ be a function of class $C^n$ on an interval, and let $a_0, \dots, a_n$ be points of the interval, which need not be distinct. The \emph{divided difference} of $f$ at these nodes is
+\begin{equation}\label{eq:D1}
+[a_0, \dots, a_n] f = \int_{\Delta_n} f^{(n)} \Bigl( a_0 + \sum_{i=1}^{n} u_i \, (a_i - a_0) \Bigr) \dd u ,
+\end{equation}
+where $\Delta_n$ is the simplex of all $u \in \R^n$ with $u_i \geq 0$ and $\sum_i u_i \leq 1$. Its volume is $\tfrac{1}{n!}$, so $n! \, [a_0, \dots, a_n] f$ is a mean of $f^{(n)}$ on the convex hull of the nodes.
+
+\begin{lemma}[Divided differences]\label{lem:divdiff}
+\leavevmode
+\begin{enumerate}
+\item[(a)] The divided difference is a continuous and symmetric function of the nodes. If $f^{(n)} \geq 0$ on the convex hull of the nodes, then $[a_0, \dots, a_n] f \geq 0$, and if $f^{(n)} > 0$ there, then $[a_0, \dots, a_n] f > 0$.
+\item[(b)] The polynomial
+\begin{equation}\label{eq:newton}
+\mathcal{I} f(x) = \sum_{k=0}^{n-1} \, [a_0, \dots, a_k] f \ \prod_{i<k} (x - a_i)
+\end{equation}
+has a degree less than $n$ and interpolates $f$ at the nodes $a_0, \dots, a_{n-1}$ with their multiplicities. For every $x$ of the interval,
+\begin{equation}\label{eq:D2}
+f(x) - \mathcal{I} f(x) = \prod_{k=0}^{n-1} (x - a_k) \ \cdot \ [a_0, \dots, a_{n-1}, x] f .
+\end{equation}
+In particular, for two nodes $a$ and $b$, each taken twice,
+\begin{equation}\label{eq:hermite4}
+f(x) - \mathcal{I} f(x) = (x - a)^2 (x - b)^2 \ [a, a, b, b, x] f .
+\end{equation}
+\item[(c)] For $f(x) = (b - x)^{-1}$ with $b$ greater than all nodes, and for $f(x) = x^N$ with an integer $N \geq 0$,
+\begin{equation}\label{eq:ddrecip}
+[a_0, \dots, a_n] \, (b - x)^{-1} = \prod_{i=0}^{n} \frac{1}{b - a_i} , \qquad [a_0, \dots, a_n] \, x^N = h_{N - n}(a_0, \dots, a_n) ,
+\end{equation}
+where $h_k$ is the sum of all monomials of the degree $k$ in the nodes, and $h_k = 0$ for $k < 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+These are the standard properties of the formula of Hermite and Genocchi \eqref{eq:D1}; see \D{Section 2}.
+\end{proof}
+
+\section{The harmonic exponent}\label{sec:harmonic}
+
+This section states Theorem \ref{thm:main} for $s = 2$, which is the theorem of \cite{H10}, and the statements of its proof that the other sections use. Their proofs are in \cite{H10} and in \D{Section 3 and Appendices A to C}.
+
+\begin{theorem}[The harmonic exponent]\label{thm:harmonic}
+Let $X$ be a configuration of ten distinct points of $\Sph^3$. Then $E_2(X) \geq \tfrac{45}{2}$, that is, $H \geq 0$, and equality holds if and only if $X \cong P$ or $X \cong Q$.
+\end{theorem}
+
+\subsection*{The linear programming bound}
+The proof begins with a polynomial $g_{\mathrm{LP}} = g_0 + g_1 U_1 + g_2 U_2 + g_3 U_3 + g_6 U_6$ with explicit positive rational coefficients, where $g_1 > .313$ and $2 g_2 > .238$. Let
+\begin{equation}\label{eq:sigma}
+\sigma(t) = w(t) - g_{\mathrm{LP}}(t) \quad (-1 \leq t < 1) , \qquad \chi = \tfrac{333}{2000} .
+\end{equation}
+
+\begin{lemma}[The linear programming bound]\label{lem:lp}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textup{(Computational.)} $\sigma(t) \geq 0$ for $-1 \leq t < 1$, and $\sigma(t) \geq \chi$ for $.57 \leq t < 1$.
+\item[(b)] Every configuration of distinct points satisfies
+\begin{equation}\label{eq:lp-retained}
+H > .313 \, C + .238 \, F - \chi + \sum_{i<j} \sigma(t_{ij}) ,
+\end{equation}
+in particular
+\begin{equation}\label{eq:lp}
+H > .313 \, C + .238 \, F - \tfrac16 , \quad\text{and}\quad H > .313 \, C + .238 \, F \ \ \text{if $t_{ij} \geq .57$ for some pair.}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(b) Since $w = g_{\mathrm{LP}} + \sigma$, the energy $E_2(X)$ is the sum of the slacks $\sigma(t_{ij})$, of the numbers $\tfrac12 g_k \sum_{i,j} U_k(t_{ij})$ for $k = 1, 2, 3, 6$, and of the constant $50 \, g_0 - 5 \, g_{\mathrm{LP}}(1)$, which exceeds $\tfrac{45}{2} - \chi$. By Lemma \ref{lem:posdef} the sums of the kernels are $2 C$, $4 F$ and two nonnegative numbers. The two inequalities \eqref{eq:lp} follow from (a) and $\chi < \tfrac16$.
+\end{proof}
+
+\begin{lemma}[Three unit vectors]\label{lem:hcaps}
+Let $x$, $y$, $z$ be unit vectors of $\R^4$.
+\begin{enumerate}
+\item[(a)] Let $c \leq 0$. If $\langle x, y \rangle \leq c$ and $\langle x, z \rangle \leq c$, then $\langle y, z \rangle \geq 2 c^2 - 1$.
+\item[(b)] Let $c \leq -T \leq 0$ and $\ell$ be such that $u = c \, T - \ell$ satisfies $u \geq 0$ and $u^2 \geq (1 - c^2)(1 - T^2)$. If $\langle x, y \rangle \leq c$ and $\langle y, z \rangle \leq T$, then $\langle x, z \rangle \geq \ell$.
+\end{enumerate}
+\end{lemma}
+
+\subsection*{The cells and the cover}\label{sec:hcells}
+A pair $i \neq j$ is a \emph{deep pair} of $X$ if $t_{ij} \leq -.78$. A \emph{cell} consists of a closed interval for every pair of labels, and $X$ \emph{lies in the cell} if every $t_{ij}$, $i \neq j$, lies in the interval of its pair. The harmonic proof has $82$ cells:
+\begin{itemize}
+\item the three \emph{slabs} $\cS0$, $\cS1$, $\cS2$ of Table \ref{tab:slabs}, in which the pair $(0, 1)$ is nearly antipodal;
+\item the cell $\cK$: the pairs $(0,1)$, $(0,2)$, $(0,3)$ have the interval $[-.86, -.78]$, the pairs of two of the labels $1, 2, 3$ have $[.21, .57]$, and all other pairs have $[-.86, .57]$;
+\item the $75$ cells $\cE_\gamma$ of graphs $\gamma$ on the ten labels: an edge of $\gamma$ has the interval $[-.86, -.78]$, two labels that are not joined and have a common neighbour have $[.21, .57]$, and all other pairs have $[-.78, .57]$. Here $\gamma$ runs through the isomorphism types of the graphs with at least one edge, without triangles and with at most two neighbours of every label, except the graph $C_5 C_5$ of the two cycles $0\,1\,2\,3\,4$ and $5\,6\,7\,8\,9$. The name of a cell lists the components of $\gamma$ with at least two points: \cell{EP3P2P2} is the cell of a path with three points and two paths with two points;
+\item the cell $\cX$: the pair $(0, 5)$ has the interval $[-.78, -.34]$, and all other pairs have the intervals of the graph $C_5 C_5$;
+\item the cell $\cP$: all pairs have the interval $[-.78, .57]$;
+\item the cell $\cQ$: two labels of the same one of the sets $\{0, \dots, 4\}$ and $\{5, \dots, 9\}$ have the interval $[-1, .57]$, and two labels of different sets have $[-.34, .57]$.
+\end{itemize}
+The $80$ cells other than $\cP$ and $\cQ$ are the \emph{ordinary cells}, the $77$ ordinary cells other than the slabs are the \emph{nonslab cells}, and $\cP$ and $\cQ$ are the two \emph{cores}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+cell & the pair $(0,1)$ & the pairs $(0,j)$, $(1,j)$, $j \geq 2$ & the pairs $(i,j)$, $i, j \geq 2$ \\
+\midrule
+$\cS0$ & $[-1, -.95]$ & $[-.799, .57]$ & $[-1, .57]$ \\
+$\cS1$ & $[-.95, -.90]$ & $[-.872, .57]$ & $[-.95, .57]$ \\
+$\cS2$ & $[-.90, -.86]$ & $[-.90, .57]$ & $[-.90, .57]$ \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The intervals of the three slabs.}\label{tab:slabs}
+\end{table}
+
+\begin{proposition}[The cover]\label{prop:hcover}
+Let $X$ be a configuration with $t_{ij} < .57$ for all $i \neq j$. Then a relabelling $X'$ of $X$ satisfies one of the following statements.
+\begin{enumerate}
+\item[(a)] The pair $(0,1)$ has the least inner product of $X'$, $t'_{01} \leq -.86$, and $X'$ lies in every slab whose interval for the pair $(0,1)$ contains $t'_{01}$.
+\item[(b)] All inner products of $X'$ exceed $-.86$, and $X'$ lies in one of the $77$ nonslab cells.
+\item[(c)] All inner products of $X'$ exceed $-.86$, and $X'$ lies in the cell $\cP$.
+\item[(d)] All inner products of $X'$ exceed $-.86$, $X'$ lies in the cell $\cQ$, and the deep pairs of $X'$ are exactly the edges of the graph $C_5 C_5$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If the least inner product is at most $-.86$, move its pair to the labels $0, 1$; the bounds $-.799$ and $-.872$ of Table \ref{tab:slabs} are Lemma \ref{lem:hcaps}(b) with $T = .57$ and $c = -.95$, $c = -.90$, and the other lower bounds hold because $t'_{01}$ is the least inner product. Otherwise two deep neighbours of a point have an inner product of at least $2 \cdot .78^2 - 1 > .21$ by Lemma \ref{lem:hcaps}(a). If some point has three deep neighbours, this gives the cell $\cK$. If not, the graph of the deep pairs has no triangle and at most two neighbours of every label, and a relabelling turns it into a graph of the list. The graph without edges gives $\cP$, the graph $C_5 C_5$ gives $\cQ$, or $\cX$ after a rotation of the labels of the two cycles, and every other graph $\gamma$ gives $\cE_\gamma$.
+\end{proof}
+
+\subsection*{The certificates of the cells}\label{sec:hcertificates}
+Every cell $c$ has a certificate of a three-point bound in the sense of \cite{CW12}. It assigns to every label $i$ a \emph{class} $r_i$; to every pair a \emph{pair type} $\tau_{ij}$ with an interval $I_\tau$, which contains the intervals of the cell for the pairs of this type, and with a polynomial $q_\tau$, the \emph{penalty}; to every triple $i < j < l$ a constant $c_{ijl}$ and a \emph{slack function} of three inner products; and to every class $r$ and degree $0 \leq k \leq K \leq 8$ an integer matrix $L^r_k$ with rows indexed by the pairs $(\tau, a)$ of a pair type and an integer $a \geq 0$. For a configuration $X$, the \emph{slack of the triple} $R_{ijl}$ is the value of the slack function at the inner products of the triple, minus $c_{ijl}$. The \emph{margin} of the cell is the rational number
+\begin{equation}\label{eq:hmargin-def}
+m_c = \sum_{i<j<l} c_{ijl} - \tfrac{45}{2} .
+\end{equation}
+For a column $\nu$ of $L^r_k$ let $b^{r}_{k \nu, \tau} = 2^{-40} \sum_{a} L^r_k [ (\tau, a), \nu ] \, p^{\tau}_a$, where $p^\tau_a$ is the Chebyshev polynomial of the first kind of the degree $a$ in the affine coordinate that maps $I_\tau$ onto $[-1, 1]$, and let
+\begin{equation}\label{eq:hroots}
+\mathfrak{S}_i = \sum_{k=0}^{K} \sum_{\nu} \, \Bigl| \sum_{j \neq i} b^{r_i}_{k \nu, \tau_{ij}}(t_{ij}) \; Y_k \bigl( x_j - t_{ij} \, x_i \bigr) \Bigr|^2 \geq 0 ,
+\end{equation}
+where $Y_k$ is a map from the orthogonal complement of $x_i$ to $\R^{2k+1}$ whose coordinates are homogeneous polynomials of the degree $k$, and $Y_0 = 1$.
+
+\begin{proposition}[The identity of a certificate]\label{prop:hidentity}
+Let $c$ be one of the $82$ cells, and let $X$ be a configuration of distinct points, which need not lie in $c$. Then
+\begin{equation}\label{eq:hidentity}
+H = m_c + \sum_{i<j} q_{\tau_{ij}}(t_{ij}) + \sum_{i<j<l} R_{ijl} + \sum_{i} \mathfrak{S}_i .
+\end{equation}
+If $t_{ij} \in I_{\tau_{ij}}$ for all pairs, in particular if $X$ lies in $c$, then $R_{ijl} \geq 0$ for all triples \textup{(computational)}.
+\end{proposition}
+
+\begin{proof}
+The slack function of a triple is the sum of three shares, one for each of its pairs, minus twice the rooted forms of the certificate at its three roots. The shares of a pair $i, j$ in its eight triples add up to $w(t_{ij}) - q_{\tau_{ij}}(t_{ij})$ minus the rooted forms with the root $x_i$ at $(x_j, x_j)$ and with the root $x_j$ at $(x_i, x_i)$. So the sum over the $120$ triples gives \eqref{eq:hidentity}, with $\mathfrak{S}_i$ the sum of the rooted forms with the root $x_i$ over all ordered pairs $(j, l)$ of other labels, $j = l$ included. The matrix of the rooted forms of a class and a degree is $2^{-80} L^r_k (L^r_k)^T$, and the kernel of the degree $k$ is $\langle Y_k(y), Y_k(y') \rangle$ by the addition theorem; this gives the form \eqref{eq:hroots}.
+\end{proof}
+
+\begin{proposition}[The margins of the ordinary cells]\label{prop:margins}
+\textup{(Computational.)} The certificate of each of the $80$ ordinary cells has no penalties and a positive margin. So every configuration $X$ of distinct points in an ordinary cell $c$ satisfies
+\begin{equation}\label{eq:hmargin}
+H = m_c + \sum_{i<j<l} R_{ijl} + \sum_i \mathfrak{S}_i \;\geq\; m_c , \qquad R_{ijl} \geq 0 , \quad \mathfrak{S}_i \geq 0 .
+\end{equation}
+The margins of the slabs and the least margin $m_0$ of the $77$ nonslab cells are
+\begin{equation}\label{eq:margins}
+\begin{gathered}
+m_{\cS0} > .0122 , \qquad m_{\cS1} > .00467 , \qquad m_{\cS2} = \tfrac{10013889}{34359738368} > .000291 , \\
+m_0 = \tfrac{62214615}{137438953472} > .00045 ;
+\end{gathered}
+\end{equation}
+$m_0$ is the margin of the cell \cell{EP2P2P2P2P2} of five disjoint edges, and $m_{\cS2}$ is the least of all $80$ margins.
+\end{proposition}
+
+The sections on the exponents $s > 2$ use the squares of the degree $k = 0$ in \eqref{eq:hroots}, in which no geometry enters.
+
+\begin{corollary}[Retained squares]\label{cor:hretained}
+Let $X$ be a configuration of distinct points in an ordinary cell $c$. For a class $r$ with $n_r$ labels and a column $j$ of $L^r_0$ let $b_{rj\tau} = b^{r}_{0 j, \tau}$ and
+\begin{equation}\label{eq:hY}
+Y_{rj} = \sum_{i \,:\, r_i = r} \ \sum_{l \neq i} b_{r j, \tau_{il}}(t_{il}) .
+\qquad\text{Then}\qquad
+H \;\geq\; m_c + \sum_{i<k<l} R_{ikl} + \sum_{(r, j)} \frac{Y_{rj}^{\,2}}{n_r}
+\end{equation}
+for every set of pairs $(r, j)$ of a class and a column.
+\end{corollary}
+
+\begin{proof}
+Drop the terms with $k \geq 1$ and the other columns in \eqref{eq:hroots}, and use the inequality of Cauchy and Schwarz for the $n_r$ labels of the class $r$ and \eqref{eq:hmargin}.
+\end{proof}
+
+\subsection*{The two cores and the local theorem}\label{sec:hlocal}
+Two labels lie \emph{in the same set} if both lie in $\{0, \dots, 4\}$ or both in $\{5, \dots, 9\}$. Let
+\begin{equation}\label{eq:q}
+q_{ij}(t) = \tfrac{1}{2000} \, (4 t^2 + 2 t - 1)^2 \ \ \text{if $i$, $j$ lie in the same set,} \qquad q_{ij}(t) = \tfrac{1}{100} \, t^2 \ \ \text{otherwise.}
+\end{equation}
+The polynomial $4 t^2 + 2 t - 1$ vanishes at the two nonzero inner products of $Q$.
+
+\begin{proposition}[The two cores]\label{prop:hcores}
+\textup{(Computational.)} Every configuration $X$ of distinct points satisfies
+\begin{equation}\label{eq:hPcore}
+\sum_{i<j} g(t_{ij})^2 \;\leq\; 100 \, H + \tfrac{1}{82000} \qquad\text{if $X$ lies in the cell $\cP$,}
+\end{equation}
+\begin{equation}\label{eq:hQcore}
+\sum_{i<j} q_{ij}(t_{ij}) \;\leq\; H + \tfrac{3}{25000000} \qquad\text{if $X$ lies in the cell $\cQ$.}
+\end{equation}
+\end{proposition}
+
+These are the cases $\cP$ and $\cQ$ of Proposition \ref{prop:hidentity}: the penalties are $\tfrac{1}{100} g^2$ and \eqref{eq:q}, the margins are at least $-\tfrac{1}{8200000}$ and $-\tfrac{3}{25000000}$, and the other terms of \eqref{eq:hidentity} are nonnegative in the cell. Let $Q'$ be the configuration $Q$ with each pentagon numbered along its pentagram, $q'_k = q_{2k \bmod 5}$ and $q'_{5+k} = q_{5 + (2k \bmod 5)}$ for $k = 0, \dots, 4$, so that the deep pairs of $Q'$ are the edges of $C_5 C_5$. Let
+\begin{equation}\label{eq:hrefgram}
+t^P_{ij} = \langle p_i, p_j \rangle , \qquad t^Q_{ij} = \langle q'_i, q'_j \rangle ,
+\end{equation}
+and let $G^P$ and $G^Q$ be the Gram matrices of $P$ and of $Q'$.
+
+\begin{theorem}[The local theorem at $P$ and at $Q$]\label{thm:hlocal}
+Let $X$ be a configuration with the Gram matrix $G$, and let $t^*$ be one of the two tables \eqref{eq:hrefgram}, with the Gram matrix $G^*$. Then $F \leq \| G - G^* \|_{\Frob}^2$. If $\sum_{i<j} ( t_{ij} - t^*_{ij} )^2 \leq \tfrac{1}{45000}$, that is, $\| G - G^* \|_{\Frob}^2 \leq \tfrac{1}{22500}$, then the points of $X$ are distinct and
+\begin{equation}\label{eq:hlocal}
+H \;\geq\; \frac{1}{200} \sum_{i<j} \bigl( t_{ij} - t^*_{ij} \bigr)^2 = \frac{1}{400} \, \| G - G^* \|_{\Frob}^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof of Theorem \ref{thm:harmonic}]
+By Lemma \ref{lem:reference}, $H = 0$ if $X \cong P$ or $X \cong Q$. Let $H \leq 0$. By \eqref{eq:lp} all inner products are less than $.57$, so Proposition \ref{prop:hcover} applies. The cases (a) and (b) contradict Proposition \ref{prop:margins}. In the cases (c) and (d), Proposition \ref{prop:hcores} bounds the sum of the penalties by $\tfrac{1}{82000}$ and by $\tfrac{3}{25000000}$, and this places the Gram matrix $G$ of a relabelling of $X$ within the range of Theorem \ref{thm:hlocal}, with $G^* = G^P$ in the case (c) and $G^* = G^Q$ in the case (d); in the case (c) the argument uses the classification of the Petersen graph \D{Appendix C}. So $0 \geq H \geq \tfrac{1}{400} \| G - G^* \|_{\Frob}^2$, hence $G = G^*$, and $X \cong P$ or $X \cong Q$ by Lemma \ref{lem:congruence}.
+\end{proof}
+
+\section{The exponents \texorpdfstring{$s > 2$}{s > 2}: plan and notation}\label{sec:super}
+
+\begin{theorem}\label{thm:super}
+Let $s > 2$, and let $X$ be a configuration of distinct points. Then $E_s(X) \geq E_s(P) = m_P(s)$, with equality if and only if $X \cong P$.
+\end{theorem}
+
+In Sections \ref{sec:super} to \ref{sec:outer} all configurations consist of distinct points, except the ten points of Proposition \ref{lem:powers}, $s = 2p$ with $p > 1$, and $y = p - 1$. The variable
+\begin{equation}\label{eq:xi}
+\xi = 3(1+t) \in [0,6), \qquad \xi_{ij} = 3(1+t_{ij}),
+\end{equation}
+is $1$ at $\alpha$ and $\tfrac72$ at $\beta$. Let
+\begin{equation}\label{eq:fp}
+f_p(\xi) = \Bigl(\frac{5}{6-\xi}\Bigr)^p, \qquad\text{so that}\qquad |x_i - x_j|^{-2p} = w(t_{ij})^p = (\tfrac{3}{10})^p f_p(\xi_{ij}).
+\end{equation}
+By Lemma \ref{lem:reference}(a), the \emph{normalized excess}
+\begin{equation}\label{eq:Gp}
+G_p(X) = \sum_{i<j} f_p(\xi_{ij}) - 15 - 30 \cdot 2^p \qquad\text{satisfies}\qquad E_{2p}(X) - E_{2p}(P) = (\tfrac{3}{10})^p G_p(X).
+\end{equation}
+With $g$ of \eqref{eq:g}, and with the \emph{power gap} $\Delta_n$ for an integer $n \geq 0$, let
+\begin{gather}
+L(\xi) = (\xi-1)^2 (\xi-\tfrac72)^2 = 81 g(t)^2, \label{eq:L} \\
+j(t) = \frac{54 g(t)^2}{5(1-t)(23-18t)} = \frac25 \cdot \frac{L(\xi)}{(6-\xi)(41-6\xi)}, \qquad J = \sum_{i<j} j(t_{ij}), \label{eq:J} \\
+\Gamma = \sum_{i<j} g(t_{ij})^2, \qquad W = \sum_{i<j} \frac{g(t_{ij})^2}{1-t_{ij}}, \label{eq:GammaW} \\
+\Delta_n = \Delta_n(X) = \sum_{i<j} \xi_{ij}^{\,n} - 15 - 30 (\tfrac72)^n. \label{eq:Delta}
+\end{gather}
+The power gap is defined for any ten points of $\Sph^3$. The sums $J$, $\Gamma$, $W$ are nonnegative, and each vanishes if and only if every $t_{ij}$, $i \neq j$, is $\alpha$ or $\beta$.
+
+A \emph{minimizer} of $E_s$ is a configuration $X$ with $E_s(X) \leq E_s(Y)$ for all configurations $Y$.
+
+\begin{lemma}\label{lem:minimizers}
+Let $s > 0$. There is a minimizer of $E_s$. If every minimizer of $E_s$ is congruent to $P$, then $E_s(X) \geq E_s(P)$ for every configuration $X$, with equality if and only if $X \cong P$.
+\end{lemma}
+
+\begin{proof}
+The configurations whose distances are at least $E_s(P)^{-1/s}$ form a compact set, which contains $P$ and every $X$ with $E_s(X) \leq E_s(P)$. A point $Y$ of it where the continuous function $E_s$ is least is a minimizer. By hypothesis $Y \cong P$, so $E_s(X) \geq E_s(Y) = E_s(P)$ for all $X$; every $X$ with equality is a minimizer, hence $X \cong P$, and congruent configurations have the same energy.
+\end{proof}
+
+A \emph{weak competitor} at $p$ is a configuration $X$ that is not congruent to $P$ and satisfies $E_{2p}(X) \leq E_{2p}(P)$, that is, $G_p(X) \leq 0$; a minimizer of $E_{2p}$ that is not congruent to $P$ is one.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lllc@{}}
+\toprule
+Range & Name & Proposition & Section \\
+\midrule
+$1 < p \leq 1.005$ & collar & \ref{prop:collar} & \ref{sec:collar} \\
+$1.005 \leq p \leq 2.70$ & middle range & \ref{prop:middle} & \ref{sec:middle} \\
+$2.70 \leq p \leq 3.05$ & shell & \ref{prop:shell} & \ref{sec:outer} \\
+$3.05 \leq p \leq \tfrac{15}{4}$ & bridge & \ref{prop:bridge} & \ref{sec:outer} \\
+$p \geq \tfrac{15}{4}$ & tail & \ref{prop:tail} & \ref{sec:outer} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The five ranges of the exponent $s = 2p$.}\label{tab:ranges}
+\end{table}
+
+\begin{proof}[Proof of Theorem \ref{thm:super}]
+Each proposition of Table \ref{tab:ranges} states that every minimizer of $E_{2p}$ is congruent to $P$ for the $p$ of its range, and the ranges cover all $p > 1$. So the theorem follows from Lemma \ref{lem:minimizers} and Lemma \ref{lem:reference}(d).
+\end{proof}
+\section{The comparisons with the harmonic energy}\label{sec:comparisons}
+\subsection*{The first comparison}
+For $p\ge1$ let $N_p=(p-1)p(p+1)(p+2)$ and
+\begin{gather}
+D_p=p+4+(2p-4)2^p,\quad U=p+3+(p-3)2^p,\quad A_p=\frac{27U}{125D_p},\notag\\
+B_p=\frac{9[(26p-68)2^p+16p+68]}{500D_p},\quad L_p=\frac{2^pN_p}{80D_p}(\tfrac58)^{p-1}.\label{eq:first-coeff}
+\end{gather}
+\begin{lemma}\label{lem:logs}\label{lem:DU}\label{lem:ratios}
+We have
+\begin{gather}
+.693147180559<\log2<.693147180560,\notag\\
+.182321556793<\log\tfrac65<.182321556794.\label{eq:log2}
+\end{gather}
+For $p\ge1$ we have $D_p\ge1$. For $p>1$ we have $U>0$, hence $A_p>0$ and $L_p>0$. For $1<p\le3.05$,
+\begin{equation}\label{eq:ratios}
+A_p<.058,\quad B_p<.156,\quad A_p<.329L_p,\quad B_p<1.175L_p.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The series of $\log\frac{1+\nu}{1-\nu}$ at $\nu=\tfrac13,\tfrac1{11}$ gives \eqref{eq:log2}. Both $D_p$ and $2^{-p}U$ increase with $p$, from $1$ and $0$ at $p=1$. In \eqref{eq:ratios}, the first two bounds state that two functions $(a-bp)2^p-cp-a$, which are least at an end point of $[1,3.05]$, are positive. The quotients $A_p/L_p$ and $B_p/L_p$ are $(\frac85)^{p-1}$ times positive combinations of two logarithmically convex functions of $p$, whose values at $1$ and $\frac72$ bound the quotients by their limits at $p=1$ \D{Section 5}.
+\end{proof}
+
+Let
+\begin{equation}\label{eq:vf1}
+v(\xi)=\tfrac25(\xi-1)=\tfrac15(4+6t),\qquad f_1(\xi)=\frac5{6-\xi}=\tfrac{10}3w(t).
+\end{equation}
+By \eqref{eq:pairsums} and \eqref{eq:H}, the sums of $v$, $v^2$, $f_1$ over the pairs are
+\begin{equation}\label{eq:mixedsums}
+30+\tfrac35C,\quad30+\tfrac{24}{25}C+\tfrac{18}{25}F,\quad75+\tfrac{10}3H.
+\end{equation}
+Multiplication by $6-\xi$ maps the span of $1$, $v$, $v^2$, $f_1$ onto the polynomials of degree at most three. So a function $f$ of class $C^4$ on $[0,6)$ has exactly one interpolant $\mathcal Mf$ in this span with the value and the derivative of $f$ at $1$ and at $\tfrac72$, and by \eqref{eq:hermite4} $f-\mathcal Mf$ is $L(\xi)/(6-\xi)$ times the divided difference of $(6-\eta)f(\eta)$ at $1,1,\tfrac72,\tfrac72,\xi$. For $f_p$, $p\ge1$, the latter is
+\begin{equation}\label{eq:Kp}
+K_p(\xi)=[1,1,\tfrac72,\tfrac72,\xi]\,(\eta\mapsto5^p(6-\eta)^{1-p}).
+\end{equation}
+\begin{proposition}\label{prop:first}\label{lem:fp-interp}
+Let $p\ge1$. Then
+\begin{gather}
+\mathcal Mf_p=1+\tfrac12(p-D_p)v-Uv^2+D_p(f_1-1),\label{eq:fp-interp}\\
+f_p(\xi)-\mathcal Mf_p(\xi)=\frac{L(\xi)}{6-\xi}K_p(\xi).\label{eq:fp-remainder}
+\end{gather}
+If $p>1$, then $K_p>0$, and every configuration $X$ satisfies
+\begin{equation}\label{eq:first}
+\frac{E_{2p}(X)-E_{2p}(P)}{(\tfrac3{10})^{p-1}D_p}\ge H-A_pF-B_pC+L_pJ.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The four conditions give \eqref{eq:fp-interp}. By \eqref{eq:D1}, $24K_p(\xi)$ is the mean of the fourth derivative $5^pN_p(6-\eta)^{-p-3}$, which is positive for $p>1$. Let $m_q$ be the mean of $(6-\eta)^{-q}$. By \eqref{eq:ddrecip} with $b=6$ and its derivative in $b$, $m_5$ and $m_6$ are explicit, and the inequality of Jensen, in two cases $p\le2$ and $p\ge2$, gives $m_{p+3}\ge4^{1-p}m_5^2/m_6$. This is $\frac{L(\xi)}{6-\xi}K_p(\xi)\ge\tfrac{10}3D_pL_p\,j(t)$ \D{Section 5}. Sum \eqref{eq:fp-remainder} over the pairs, with \eqref{eq:mixedsums} and \eqref{eq:Gp}, and divide by $(\frac3{10})^p\frac{10}3D_p>0$.
+\end{proof}
+\begin{lemma}\label{lem:weak}\label{lem:R}
+Let $1<p\le3.05$. A weak competitor at $p$ violates the inequality
+\begin{equation*}\tag{R}\label{eq:R}
+H+.13J\ge.058F+.156C,
+\end{equation*}
+and it satisfies
+\begin{gather}
+\max_{i<j}t_{ij}<.57,\quad H<\tfrac{26}{157},\quad.157C+.180F<\tfrac16,\notag\\
+C<1.07,\quad F<.927,\quad J<1.28,\label{eq:o1}\\
+1.66<\langle e,Se\rangle<3.34\quad\text{for every unit vector }e\in\R^4.\notag
+\end{gather}
+\end{lemma}
+\begin{proof}
+Let $X\not\cong P$ satisfy \eqref{eq:R}, let $T$ be the right side of \eqref{eq:first} and $\vartheta=\min(1,L_p/.13)$. By \eqref{eq:ratios}, $A_p<.058\vartheta$ and $B_p<.156\vartheta$, since $.058/.13>.329$ and $.156/.13>1.175$. Since $H\ge0$, $\vartheta\le1$ and $.13\vartheta\le L_p$, this gives $T\ge\vartheta(H+.13J-.058F-.156C)\ge0$, with equality only if $F=C=0$ and $T=H+L_pJ=0$. Then $X\cong Q$ by Theorem \ref{thm:harmonic}, but $J(Q)>0$. So $T>0$, and $X$ is not a weak competitor.
+
+Let $X$ violate \eqref{eq:R}. By \eqref{eq:lp}, a pair with $t_{ij}\ge.57$ would give $H<.058F+.156C\le.238F+.313C<H$, and in general $.313C+.238F-\tfrac16<H\le H+.13J<.058F+.156C$. This implies the other bounds of \eqref{eq:o1}, with \eqref{eq:mu} for the last line.
+\end{proof}
+\subsection*{The centroid}
+Let $e$ be a unit vector, $a_i=\langle e,x_i\rangle$, $\mu=\langle e,Se\rangle$ and $|b|<1$. The \emph{boost} $X(b)$ of $X$ consists of the points $x_i(b)=\bigl((a_i+b)e+\sqrt{1-b^2}\,(x_i-a_ie)\bigr)/(1+ba_i)$. Let
+\begin{equation}\label{eq:veBe}
+v_e=\sum_{i<j}w(t_{ij})(a_i+a_j),\qquad B_e=\sum_{i<j}w(t_{ij})a_ia_j.
+\end{equation}
+\begin{proposition}\label{prop:boost}
+The boost $X(b)$ is a configuration of distinct points, and for $p>0$
+\begin{equation}\label{eq:boost-energy}
+E_{2p}(X(b))=(1-b^2)^{-p}\sum_{i<j}|x_i-x_j|^{-2p}[(1+ba_i)(1+ba_j)]^p.
+\end{equation}
+If $H<\tfrac{45}2+B_e$, then
+\begin{equation}\label{eq:boost-disc}
+v_e^2\le4(\tfrac{45}2+B_e)H.
+\end{equation}
+\end{proposition}
+\begin{proof}
+A computation gives $1-\langle x_i(b),x_j(b)\rangle=\frac{(1-b^2)(1-t_{ij})}{(1+ba_i)(1+ba_j)}$ for all $i$, $j$, hence the first two statements. For $p=1$, Theorem \ref{thm:harmonic} for $X(b)$ reads $H+bv_e+cb^2\ge0$ with $c=\tfrac{45}2+B_e$. If $c>H$, then $b\to\pm1$ gives $|v_e|<2c$, and $b=-v_e/(2c)$ gives \eqref{eq:boost-disc}.
+\end{proof}
+\begin{lemma}\label{lem:secant}
+For $t<1$,
+\begin{equation}\label{eq:secant}
+w(t)=.54+.36t+.36\frac{g(t)}{1-t}.
+\end{equation}
+If $t_{ij}\le.57$ and $|r_{ij}|\le|g(t_{ij})|/(1-t_{ij})$ for all pairs, with real numbers $r_{ij}$, then
+\begin{equation}\label{eq:secant-cauchy}
+\Bigl|\sum_{i<j}r_{ij}(a_i+a_j)\Bigr|\le\sqrt{2.75(8\mu+\langle e,m\rangle^2)J},\qquad\Bigl|\sum_{i<j}r_{ij}a_ia_j\Bigr|\le\mu\sqrt{\tfrac12\cdot2.75J}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $-1\le t\le.57$ we have $g(t)^2/(1-t)^2\le2.75j(t)$, since $\frac{5(23-18t)}{54(1-t)}$ increases. Use the inequality of Cauchy and Schwarz, \eqref{eq:directionalsums} and $\sum_{i<j}a_i^2a_j^2\le\tfrac12\mu^2$.
+\end{proof}
+\begin{proposition}\label{cor:centroid}\label{prop:direction}\label{lem:cross}
+Let $1<p\le3.05$, and let $X$ be a weak competitor at $p$. Then, for every $e$,
+\begin{equation}\label{eq:cross}
+-3.2<B_e<2.4,\qquad v_e^2\le99.6H.
+\end{equation}
+If $C>0$ and $e=m/\sqrt C$, then
+\begin{equation}\label{eq:o2}
+.36(12.5+\mu)\sqrt C\le\sqrt{99.6H}+.36\sqrt{2.75(8\mu+1.07)J}.
+\end{equation}
+In every case
+\begin{equation}\label{eq:centroid}
+C\le12H+\tfrac5{12}J.
+\end{equation}
+\end{proposition}
+\begin{proof}
+We use \eqref{eq:o1}. By \eqref{eq:secant} and \eqref{eq:directionalsums}, $B_e=.27\langle e,m\rangle^2+.18(|Se|^2-\tfrac52\mu)+.36\rho$ with $\rho=\sum_{i<j}\frac{g(t_{ij})}{1-t_{ij}}a_ia_j$, and $|\rho|\le\mu\sqrt{\tfrac12\cdot2.75J}$ by \eqref{eq:secant-cauchy}. This bounds $B_e$, so $H<\tfrac{45}2+B_e<24.9$, and \eqref{eq:boost-disc} gives \eqref{eq:cross}. For $e=m/\sqrt C$, \eqref{eq:secant}, \eqref{eq:vectorsums} and \eqref{eq:secant-cauchy} give $|v_e-.36(12.5+\mu)\sqrt C|\le.36\sqrt{2.75(8\mu+1.07)J}$, hence \eqref{eq:o2}. By the inequality of Cauchy and Schwarz, the square of its right side is at most $(8.3+.36^2\cdot6.6(8\mu+1.07))(12H+\tfrac5{12}J)$, and the first factor is at most $.36^2(12.5+\mu)^2$ for $\mu<3.34$. If $C=0$, \eqref{eq:centroid} is trivial.
+\end{proof}
+\begin{lemma}\label{lem:stationary}
+Let $p>1$, let $X$ be a minimizer of $E_{2p}$, and let
+\begin{equation}\label{eq:gammaM}
+\gamma_p=5+\frac{7.5}{2^p-1},\qquad M_p=\frac{p(p+1)}{2(2^p-1)}\Bigl(\frac5{3\cdot.43}\Bigr)^{p-1}.
+\end{equation}
+Then $\Sigma=\sum_{i<j}(1-t_{ij})^{-p}(x_i+x_j)$ vanishes. If $t_{ij}\le.57$ for all pairs, $C>0$ and $e=m/\sqrt C$, then
+\begin{equation}\label{eq:stationary-C}
+C(\gamma_p+\mu)^2\le2.75M_p^2(8\mu+C)J.
+\end{equation}
+Here $\gamma_p>12.4$ and $M_p<1.03$ for $1<p\le1.005$, and $\gamma_p>10.9$ and $M_p<1.33$ for $1<p\le1.18$.
+\end{lemma}
+\begin{proof}
+For every $e$, $b\mapsto E_{2p}(X(b))$ is least at $b=0$, and by \eqref{eq:boost-energy} its derivative there is $p\,2^{-p}\langle e,\Sigma\rangle$; so $\Sigma=0$. Let $r_p(t)$ be the error of the secant of $(1-t)^{-p}$ at $\alpha$ and $\beta$, divided by the slope of the secant. By \eqref{eq:vectorsums}, $\Sigma=0$ reads $(\gamma_pI+S)m=-\sum_{i<j}r_p(t_{ij})(x_i+x_j)$. By \eqref{eq:D2}, the error is $g(t)$ times the divided difference of $(1-u)^{-p}$ at $\alpha,\beta,t$. For $-1\le t\le.57$, \eqref{eq:D1} bounds it by $\frac12p(p+1).43^{1-p}$ times that of $(1-u)^{-1}$, which is $\frac{18}{25(1-t)}$ by \eqref{eq:ddrecip}; so $|r_p(t)|\le M_p|g(t)|/(1-t)$. The inner product with $e$ and \eqref{eq:secant-cauchy} for $r_{ij}=r_p(t_{ij})/M_p$ give \eqref{eq:stationary-C}. For $\gamma_p$, $M_p$ see \D{Section 6}.
+\end{proof}
+\subsection*{The mixed comparison}
+Let
+\begin{gather}
+b_x=-\tfrac{2470885}{128},\quad V=\tfrac{825975}{64},\quad d_x=\tfrac{2473125}{64},\label{eq:seventh-coeff}\\
+\mathcal B(\xi)=383.4375+52.5\xi+.25\xi^2-3\xi^3-\xi^4,\label{eq:calB}
+\end{gather}
+and for $p>1$
+\begin{gather}
+\lambda=\frac UV,\quad h=\tfrac{10}3(D_p-\lambda d_x),\quad d=\tfrac35\bigl(\tfrac12(D_p-p)+\lambda b_x\bigr),\quad h'=h-12d,\label{eq:mixed-coeff}\\
+\Phi_p(\xi)=\frac{L(\xi)\bigl[(41-6\xi)(K_p(\xi)-\lambda\mathcal B(\xi))-\tfrac16d\bigr]}{(6-\xi)(41-6\xi)}.\label{eq:o4}
+\end{gather}
+\begin{proposition}\label{prop:mixed}
+Let $p>1$. Every configuration $X$ satisfies
+\begin{equation}\label{eq:o3}
+G_p(X)=\lambda\Delta_7+hH-dC+\sum_{i<j}\frac{L(\xi_{ij})}{6-\xi_{ij}}[K_p(\xi_{ij})-\lambda\mathcal B(\xi_{ij})].
+\end{equation}
+If $d\ge0$ and $X$ satisfies \eqref{eq:centroid}, then
+\begin{equation}\label{eq:mixed}
+G_p(X)\ge h'H+\lambda\Delta_7+\sum_{i<j}\Phi_p(\xi_{ij})\ge h'H+\sum_{i<j}\Phi_p(\xi_{ij}).
+\end{equation}
+\end{proposition}
+\begin{proof}
+A computation with \eqref{eq:ddrecip} gives $\mathcal M\xi^7=1+b_xv-Vv^2+d_x(f_1-1)$ and $\xi^7-\mathcal M\xi^7=\frac{L(\xi)}{6-\xi}\mathcal B(\xi)$. Sum \eqref{eq:fp-remainder} and this identity over the pairs, with \eqref{eq:mixedsums}. The first sum minus $\lambda$ times the second is \eqref{eq:o3}; the sums of $v^2$ cancel because $U=\lambda V$. Insert $-dC\ge-12dH-\tfrac5{12}dJ$ and \eqref{eq:J} to get \eqref{eq:mixed}; here $\lambda>0$ by Lemma \ref{lem:DU}, and $\Delta_7\ge0$ by Proposition \ref{lem:powers}.
+\end{proof}
+
+Let $p\ge1$, $y=p-1$ and $(y)_k=y(y+1)\cdots(y+k-1)$. By the binomial series, $5^p(6-\eta)^{1-p}=5(\tfrac56)^y\sum_{k\ge0}\frac{(y)_k}{6^kk!}\eta^k$ for $|\eta|<6$. By \eqref{eq:D1} and uniform convergence, \eqref{eq:Kp} is the sum of the divided differences of the terms, which are nonnegative by \eqref{eq:ddrecip}. So for $\xi\in[0,6)$, every integer $N\ge4$ and the $h_k$ of \eqref{eq:ddrecip},
+\begin{equation}\label{eq:Kseries}
+K_p(\xi)\ge5(\tfrac56)^y\sum_{k=4}^N\frac{(y)_k}{6^kk!}\,h_{k-4}(1,1,\tfrac72,\tfrac72,\xi).
+\end{equation}
+\subsection*{The power sums}
+Let $\Omega$ be the set of all $(u,v,w)\in[-1,1]^3$ with $1+2uvw-u^2-v^2-w^2\ge0$. For $k\le4$ let $K_k(u,v;w)$ be the polynomial $q^kP_k((w-uv)/q)$ with the Legendre polynomial $P_k$ and $q^2=(1-u^2)(1-v^2)$; these kernels are not related to the function $K_p$ of \eqref{eq:Kp}. Let $c=\tfrac27$, and let $b_0,\dots,b_3$ be the polynomials $z^7$, $z^7(z-c)$, $z^7(z-c)^2$, $z^7(z-c)^2(z-1)$.
+\begin{computation}\label{comp:powerresidual}
+For each of the four functions $\eta(t)=b_r(\tfrac67(1+t))$ there are rational numbers $a,b'>0$ and positive definite rational matrices $M_0,\dots,M_4$ of sizes $5,5,3,2,1$ such that on $\Omega$
+\begin{multline}\label{eq:P1}
+\sum_{\mathrm{cyc}}\Bigl[\eta(u)-a(u+\tfrac19)-b'(u^2-\tfrac16)\\
+-\sum_{k=0}^4\bigl((1-u^2)^k\Theta_k(u,u)+8K_k(u,v;w)\Theta_k(u,v)\bigr)\Bigr]\ge\eta(\alpha)+2\eta(\beta).
+\end{multline}
+The sum is over the cyclic permutations of $(u,v,w)$, and $\Theta_k(u,v)=B_k(u)^TM_kB_k(v)$, where $B_k(t)^T$ is $(t+\frac19,g,tg,(2t^2-1)g,(4t^3-3t)g)$, $(1,t,g,tg,(2t^2-1)g)$, $(1,g,tg)$, $(t-1,g)$, $t-\frac{11}{36}$ for $k=0,\dots,4$ ($g=g(t)$).
+\end{computation}
+\begin{proposition}\label{lem:powers}
+Let $X$ be ten points of $\Sph^3$, which need not be distinct, and let $n\ge7$ be an integer. Then $\Delta_n(X)\ge0$.
+\end{proposition}
+\begin{proof}
+This is a three-point bound \cite{CW12}. Add \eqref{eq:P1} for the points $(t_{ij},t_{il},t_{jl})$ of $\Omega$ over the $120$ triples of labels; each pair lies in eight of them. By \eqref{eq:pairsums} the terms with $a$ and $b'$ sum to $4aC+4b'F\ge0$. Since $K_k(u,u;1)=(1-u^2)^k$, the terms with $\Theta_k$ sum to $4\sum_iQ_{k,i}$, where $Q_{k,i}$ is the sum of $K_k(t_{ij},t_{il};t_{jl})\,\Theta_k(t_{ij},t_{il})$ over all $j,l\ne i$, including $j=l$. Both factors are entries of positive semidefinite matrices, the first by the addition theorem in the orthogonal complement of $x_i$; so $Q_{k,i}\ge0$ by the product theorem of Schur. Hence the sum of $b_r(\tfrac27\xi_{ij})$ over the pairs is at least its value for $P$, where $z=\tfrac27\xi$ is $c$ or $1$. By \eqref{eq:newton} and \eqref{eq:D2} for $f(z)=z^{n-7}$ and the nodes $a_0=a_1=c$, $a_2=a_3=1$, multiplied by $z^7$, $z^n=\sum_{r=0}^3d_rb_r(z)+z^7(z-c)^2(z-1)^2f_4(z)$ with $d_r=[a_0,\dots,a_r]f$ and $f_4(z)=[c,c,1,1,z]f$. By \eqref{eq:ddrecip}, $d_r\ge0$, and $f_4(z)\ge0$ for $z\ge0$. The last term vanishes for $P$, so summation gives $\Delta_n\ge0$.
+\end{proof}
+\section{The collar}\label{sec:collar}
+
+A pair $i \ne j$ of a configuration is a \emph{far pair} if $t_{ij} < -\tfrac14$, and a \emph{near pair} otherwise. Let $k$ be the number of the far pairs $i < j$, and
+\begin{gather}
+t^\circ_{ij} = \alpha \ \text{(far pair)}, \qquad t^\circ_{ij} = \beta \ \text{(near pair)}, \qquad d_{ij} = t_{ij} - t^\circ_{ij}, \label{eq:round-def} \\
+n = 15 - k, \qquad Z = \sum_{i<j} d_{ij}^2, \qquad S_d = \sum_{i<j} d_{ij}, \qquad V_d = \sum_{\mathrm{far}} d_{ij}. \label{eq:round-sums}
+\end{gather}
+
+\begin{lemma}[Rounding]\label{lem:gram}\label{lem:round-moments}\label{lem:rounding}
+Let $X$ be a configuration with the Gram matrix $G$.
+\begin{enumerate}
+\item[(a)] Let $G^*$ be the Gram matrix of a centred tight frame, $r_0 = \| G - G^* \|_{\Frob}$, $\Pi = \tfrac25G^*$ and $\zeta = \tr ((I - \Pi) G)$. Then $\Pi$ is an orthogonal projection with $\Pi \one = 0$ for $\one = (1, \dots, 1)$, and $(I - \Pi) G^* = 0$. The matrix $(I - \Pi) G (I - \Pi)$ is positive semidefinite with the trace $\zeta$, $F = r_0^2 - 5\zeta$, so that $\zeta \le \tfrac15 r_0^2$, and $C \le 10\zeta$.
+\item[(b)] $|S_d| \le \sum_{i<j} |d_{ij}| \le \sqrt{45Z}$, and $g(t_{ij}) = d_{ij} (d_{ij} \mp \tfrac56)$ for a far pair and a near pair, respectively; $|d_{ij}| \le \tfrac{5}{12}$ if $t_{ij} < .57$. Moreover
+\begin{gather}
+C = 2S_d + \tfrac53n, \qquad F = 2Z + \tfrac23S_d - \tfrac{10}{3} V_d - \tfrac56n, \label{eq:round-CF} \\
+H \ge .3n + .72S_d - .54V_d, \label{eq:round-H} \\
+.162F + .306C \le H + .324Z + .075n, \label{eq:round-tangent} \\
+g(t_{ij})^2 \ge d_{ij}^2 \bigl( \tfrac56 - |d_{ij}| \bigr)^2 \quad\text{if } t_{ij} < .57. \label{eq:round-g}
+\end{gather}
+\item[(c)] If the number
+\begin{equation}\label{eq:round-norm}
+\sqrt{F} + \bigl( \tfrac52 + 2\sqrt{F} + \sqrt{2Z} \bigr) \sqrt{2Z}
+\end{equation}
+is less than $\tfrac{5}{12}$, then $n = 0$, and there is a relabelling $X'$ of $X$ whose far pairs are exactly the pairs with $t^P_{ij} = \alpha$; its Gram matrix $G'$ satisfies $\| G' - G^P \|_{\Frob}^2 = 2Z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) follows from $G^* = Y^TY$, $YY^T = \tfrac52I$ and $Y\one = 0$ for the $4 \times 10$ matrix $Y$ of the frame, from $\tr G^2 = F + 25$, and from $C = \one^TG\one$ with $(I - \Pi)\one = \one$. (b) follows from \eqref{eq:pairsums}, $\beta - \alpha = \tfrac56$ and the tangents of the convex function $w$ at $\alpha$ and $\beta$. (c) Let $A$ be the adjacency matrix of the graph of the far pairs; then $G$ with $t^\circ_{ij}$ in place of $t_{ij}$ is $G^\circ = \tfrac16(5I - 5A + \one\one^T)$. Since $\| G - G^\circ \|_{\Frob} = \sqrt{2Z}$, $\| S - \tfrac52I \|_{\Frob} = \sqrt F$ and $G^2 - \tfrac52G = (\langle x_i, (S - \tfrac52I)x_j \rangle)$, the entries of $(G^\circ)^2 - \tfrac52G^\circ$ are less than $\tfrac5{12}$ \D{Section 9}. They are $\tfrac5{12}(n_i - 3)$ on the diagonal and then $\tfrac{25}{36}(n_{ij} + A_{ij} - 1)$ off it, if $i$ has $n_i$ neighbours and $i$, $j$ have $n_{ij}$ common ones. So every label has three neighbours, two neighbours have no common neighbour, and two other labels have one. Such a graph is a Petersen graph \cite{H10}; Lemma \ref{lem:reference}(a) gives $X'$.
+\end{proof}
+
+\begin{proposition}[The collar]\label{prop:collar}
+Let $1 < p \le 1.005$. Then every minimizer of $E_{2p}$ is congruent to $P$.
+\end{proposition}
+
+\begin{proof}
+Let $X$ be a minimizer that is not congruent to $P$; it satisfies \eqref{eq:o1}. If $C > 0$, then \eqref{eq:stationary-C} with the constants of Lemma \ref{lem:stationary} for $p \le 1.005$ and with \eqref{eq:o1} gives $C \le \tfrac13J$. By \eqref{eq:first} and \eqref{eq:ratios}, $H + L_p J \le A_p F + B_p C \le A_p F + .4L_p J$. Since $U = 0$ at $p = 1$ and $D_p \ge 1$, a bound for $U'$ on $[1, 1.005]$ gives $A_p \le .000255$; and $.238F - \tfrac16 < H$ by \eqref{eq:lp}. Hence
+\begin{equation}\label{eq:collar-budget}
+C \le \tfrac13J, \quad H + .6L_p J \le A_p F, \quad H \le .000255F, \quad H < .00018.
+\end{equation}
+By Proposition \ref{prop:hcover} we may relabel $X$ so that one of its four statements holds. An ordinary cell would give $H \ge m_{\cS2} > .000291$ by Proposition \ref{prop:margins}.
+
+In the case (d), $q_{ij}(t_{ij}) \ge \tfrac{1}{125} (t_{ij} - t^Q_{ij})^2$ for all pairs, by \eqref{eq:q}, since a deep pair has $t_{ij} \le -.78$ and another pair of the same set has $t_{ij} \ge 2\cdot .78^2 - 1$ by Lemma \ref{lem:hcaps}(a). By \eqref{eq:hQcore} and Theorem \ref{thm:hlocal}, $r_0 = \| G - G^Q \|_{\Frob}$ satisfies $r_0^2 \le 250(H + \tfrac{3}{25000000})$ and $H \le .000255F \le .000255 r_0^2$. Hence $r_0^2 < \tfrac{1}{22500}$, so $\tfrac{1}{400} r_0^2 \le H$ by \eqref{eq:hlocal}, and $r_0 = 0$. Then $F = H = 0$ and $J > 0$, against \eqref{eq:collar-budget}, because $L_p > 0$.
+
+In the case (c), \eqref{eq:hPcore} and $H < .00018$ bound $\Gamma$, hence all $|d_{ij}|$ and $Z$ by \eqref{eq:round-g}, and $C \le \tfrac13J \le \tfrac23\Gamma$, since $j \le 2g^2$ for $t < .57$. By \eqref{eq:round-CF}, $S_d = \tfrac12C - \tfrac56n$. If $n \ge 2$, this contradicts $|S_d| \le \sqrt{45Z}$. If $n = 1$, \eqref{eq:round-CF} bounds $V_d$ from above by a negative number minus $.3F$, and \eqref{eq:round-tangent} with $H \le .000255F$ bounds $F$; since $g(t_{ij}) \ge -\tfrac56d_{ij}$ at the $14$ far pairs, the inequality of Cauchy and Schwarz gives a lower bound $\Gamma \ge \tfrac{1}{14}(\tfrac56V_d)^2$ that exceeds the upper bound $100H + \tfrac{1}{82000} \le .0255F + \tfrac{1}{82000}$ of \eqref{eq:hPcore}. If $n \le 0$, \eqref{eq:round-tangent} bounds $F$ and hence $\Gamma$ by multiples of $Z$ plus $\tfrac{1}{82000}$, and with \eqref{eq:round-g}, applied twice, a computation gives $Z < .00002$ and $F < .000041$ \D{Section 9}; then $0 \le C = 2S_d + \tfrac53n$ gives $n = 0$. So \eqref{eq:round-norm} is less than $\tfrac5{12}$, Lemma \ref{lem:rounding}(c) applies, and $r_0^2 = \| G' - G^P \|_{\Frob}^2 = 2Z < \tfrac{1}{22500}$. As in the case (d), $\tfrac1{400}r_0^2 \le H \le .000255 r_0^2$ gives $G' = G^P$, and $X \cong P$ by Lemma \ref{lem:congruence}, a contradiction.
+\end{proof}
+\section{The middle range}\label{sec:middle}
+
+In this section $p=1+y$ with $.005\le y\le1.7$, a weak competitor is one at $p$, and $\vartheta(y)=\min(1,\tfrac75y)$. With \eqref{eq:mixed-coeff} and \eqref{eq:o4}, the \emph{price} of an inner product $t$ is
+\begin{equation}\label{eq:middle-price}
+\psi_p(t)=\frac{\Phi_p(\xi)}{h'}=\frac{LR_*}{h'D_\xi},\quad R_*=(41-6\xi)(K_p-\lambda\mathcal B)-\tfrac16d,\quad D_\xi=(6-\xi)(41-6\xi).
+\end{equation}
+Let $h_\pm$ and $R^N_-$ ($N\ge4$) be the polynomials that arise from $h'\pm63\cdot10^{-8}$ and from $R_*$ when $2^p$, $(\tfrac56)^y$ are replaced by Taylor polynomials of the degrees $15$, $5$, $K_p$ by the sum \eqref{eq:Kseries}, and a multiple of $10^{-8}$ is subtracted from $R_*$ \D{Section 10}; $R_-=R^{36}_-$.
+
+\begin{lemma}\label{lem:normalized}
+\textup{(a) (Computational.)} $d>0$, $h'>0$, $\lambda\ge\frac{\vartheta(y)}{300000}h'$ and $h_->0$.
+
+\textup{(b)} $h_-\le h'\le h_+=h_-+126\cdot10^{-8}$, and $R^N_-\le R_*$ for $0\le\xi\le4.71$ and every $N\ge4$.
+
+\textup{(c)} Every weak competitor satisfies
+\begin{equation}\label{eq:normalized}
+H+\frac{\vartheta(y)}{300000}\Delta_7+\sumij\psi_p(t_{ij})\le0,\qquad\text{hence}\qquad H+\sumij\psi_p(t_{ij})\le0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+(b) By \eqref{eq:log2} the first Taylor polynomial is within $10^{-8}$ of $2^p$, and $(\tfrac56)^y$ is at least the second. (c) Divide \eqref{eq:mixed}, which holds by (a) and \eqref{eq:centroid}, by $h'$; here $G_p(X)\le0$, and $\Delta_7\ge0$ by Proposition \ref{lem:powers}.
+\end{proof}
+
+By (b), $D_\xi h'(\psi_p+q)\ge LR_-+h'D_\xi q$ for real $q$, which is affine in $h'\in[h_-,h_+]$. A \emph{scalar test} proves $\psi_p+q>0$ on a rectangle of $(y,\xi)$, where $D_\xi q$ is a polynomial, by positive Bernstein coefficients, on the boxes of a subdivision, of polynomials formed from $LR_-$, $D_\xi q$ and $h_\pm$ that bound this right side from below for all $h'\in[h_-,h_+]$. If $q$ is a multiple of $g^2=\tfrac1{81}L$, the factor $L$ is removed first, and the test proves $\psi_p+q\ge0$ \D{Sections 10, 12}. The inequalities for $\psi_p$ below are scalar tests.
+
+\subsection*{The cover and the two cores}
+
+\begin{proposition}\label{prop:cover}\label{prop:pcore}\label{prop:qcore}
+\textup{(a) (Computational.)} Let $q_{01}$ and $q_{05}$ be the penalties \eqref{eq:q} of two labels of the same set and of different sets. Then $\psi_p\ge-.0096g^2$ for $.66\le\xi\le4.71$, $q_{01}+\psi_p\ge-.00042y$ for $.42\le\xi\le.66$, $q_{01}+\psi_p\ge.00033y$ for $3.6504\le\xi\le4.71$, and $q_{05}+\psi_p\ge.000055y$ for $1.98\le\xi\le4.71$. With $\Pi'=I-\tfrac25G^P$, every real symmetric $10\times10$ matrix $\delta$ with zero diagonal satisfies
+\begin{equation}\label{eq:tangent}
+\tfrac4{25}\|\delta\|_{\Frob}^2\le\sum_{i<j:\,t^P_{ij}=\beta}\delta_{ij}^2+10\tr(\delta\Pi'\delta\Pi').
+\end{equation}
+
+\textup{(b)} No weak competitor lies in $\cP$ or satisfies Proposition \ref{prop:hcover}\textup{(d)}.
+
+\textup{(c)} Every weak competitor has a relabelling in an ordinary cell.
+\end{proposition}
+
+\begin{proof}
+(b) Let $X$ be one in $\cP$, so that $.66\le\xi_{ij}<4.71$. By Lemma \ref{lem:weak}, $H<\tfrac{26}{157}$ and $H<.058F+.156C$. By \eqref{eq:normalized}, (a) and \eqref{eq:hPcore}, $0\ge H-.0096\Gamma\ge.0004\Gamma-\tfrac1{8200000}$, so $\Gamma<.0004$. In the notation of Lemma \ref{lem:rounding}, \eqref{eq:round-g} and $|d_{ij}|\le\tfrac5{12}$ give all $|d_{ij}|<.026$ and bound $Z$ and $\sum_{i<j}|d_{ij}|$. Then $C\ge0$ and \eqref{eq:round-CF} give $n\ge0$, and \eqref{eq:round-H} and $H<\tfrac{26}{157}$ give $n=0$. Now \eqref{eq:round-tangent} and $H<.058F+.156C$ bound $F$ by a multiple of $Z$, \eqref{eq:round-norm} is less than $\tfrac5{12}$, and Lemma \ref{lem:rounding}(c) gives a relabelling with $\delta=G-G^P$, $\delta_{ij}=d_{ij}$, $\|\delta\|_{\Frob}^2=2Z$. By Lemma \ref{lem:rounding}(a), $\Pi'\delta\Pi'=\Pi'G\Pi'$ is positive semidefinite with a trace $\zeta\le\tfrac15\|\delta\|_{\Frob}^2$, so $\tr(\delta\Pi'\delta\Pi')\le\zeta^2$, and \eqref{eq:tangent} gives $Z_\beta\ge.302Z$ for the part $Z_\beta$ of $Z$ of the pairs with $t^P_{ij}=\beta$. Finally quadratic lower bounds of $w(\beta+z)$, $w(\alpha+z)$ for $|z|\le.026$ and \eqref{eq:round-CF} give $H\ge.306C+.162F+.724Z_\beta-.218Z\ge.306C+.162F$, a contradiction \D{Section 10}.
+
+Let $X$ be one with the statement (d); all $\xi_{ij}<4.71$. The $10$ edges of $C_5C_5$ have $.42<\xi_{ij}\le.66$, the $10$ other pairs in the same set have a common deep neighbour, so $\xi_{ij}\ge3.6504$ by Lemma \ref{lem:hcaps}(a), and the $25$ others have $\xi_{ij}\ge1.98$. So (a) and \eqref{eq:hQcore} give $H+\sumij\psi_p(t_{ij})\ge.000475y-\tfrac3{25000000}>0$, against \eqref{eq:normalized}.
+
+(c) A relabelling of a weak competitor is one. By \eqref{eq:o1}, all $t_{ij}<.57$, so Proposition \ref{prop:hcover} applies, and (b) excludes its statements (c) and (d).
+\end{proof}
+
+\subsection*{The ordinary cells}
+Let $b_7=\tfrac1{45}(15+30(\tfrac72)^7)$ and $\ell(\xi)=\tfrac1{62500}\xi^6-.0106$, and for real $\theta$ let
+\begin{equation}\label{eq:target}
+\omega_\theta(t)=\theta\bigl[\tfrac1{300000}(\xi^7-b_7)+\ell(\xi)g(t)^2\bigr],\qquad T_\theta(X)=H+\sumij\omega_\theta(t_{ij}).
+\end{equation}
+Here $\sumij(\xi_{ij}^7-b_7)=\Delta_7$. Let $\theta(y)=\tfrac54y-.3y^2$ for $y\le.8$ and $\theta(y)=.88$ for $y>.8$.
+
+\begin{proposition}\label{prop:target}\label{lem:cap}
+\textup{(a) (Computational.)} Let $\epsilon=.0059y/(1+4.5y)$ for $y\le.2$ and $\epsilon=.00065$ for $y>.2$. Then $\psi_p+\epsilon t^2>0$ for $.42\le\xi\le4.71$, $\psi_p+\epsilon t^2>7.964\epsilon-.00045$ for $4.455\le\xi\le4.71$, and $\psi_p\ge\theta(y)\ell(\xi)g^2$ for $.42\le\xi\le4.455$.
+
+\textup{(b)} Every weak competitor $X$ in a nonslab cell has all $t_{ij}<.485$ and $T_{.88}(X)\le0$.
+\end{proposition}
+
+\begin{proof}
+(b) Here $.42\le\xi_{ij}<4.71$ and $H\ge m_0>.00045$ by \eqref{eq:margins}, and $\sumij t_{ij}^2=\tfrac12(15+F)<7.964$ by \eqref{eq:pairsums} and \eqref{eq:o1}. So a pair with $\xi_{kl}\ge4.455$ would give $\sumij\psi_p(t_{ij})>-.00045$ by (a), against \eqref{eq:normalized}. Next, $0<\theta(y)\le\min(.88,\vartheta(y))$, so \eqref{eq:normalized}, $\Delta_7\ge0$ and (a) give $T_{\theta(y)}(X)\le0$. Since $T_\theta$ is affine in $\theta$ and $T_0=H\ge0$, also $T_{.88}(X)\le0$.
+\end{proof}
+
+In an ordinary cell $c$ let $N_\tau$ be the number of the pairs $i<k$ of the type $\tau$, and $d_{\tau r}$ the number of the points of such a pair in the class $r$. Let $h_0=w-\tfrac12$, and let $s_1,\dots,s_7$ be the functions
+$$
+2t+\tfrac29,\quad2t^2-\tfrac13,\quad12h_0+\tfrac5{12}j-s_1,\quad2t^3-t+\tfrac19,\quad\xi^7/b_7-1,\quad.65j-s_1,\quad\tfrac{.001695}{45}-h_0,
+$$
+with $j$ of \eqref{eq:J}. Their sums $M_\nu$ over the pairs are $C$, $F$, $12H+\tfrac5{12}J-C$, $\tfrac18\sum_{i,k}U_3(t_{ik})$, $\Delta_7/b_7$, $.65J-C$ and $.001695-H$; a weak competitor has $M_1,\dots,M_5\ge0$ by Lemma \ref{lem:posdef}, \eqref{eq:centroid} and Proposition \ref{lem:powers}. For numbers $a>0$, $\delta$, $\mu_\nu\ge0$, $c_\tau$, and $z_{rj}$ for some columns $j$ of the matrices $L^r_0$, let $\kappa_\tau=(1-a)h_0+\sum_{r,j}z_{rj}d_{\tau r}b_{rj\tau}-\sum_\nu\mu_\nu s_\nu$, and let the \emph{balance} be $a(m_c+\delta)-\sum_{r,j}n_rz_{rj}^2/(4a)+\sum_\tau N_\tau c_\tau$. A \emph{window certificate} of $c$ on a window $[y_0,y_1]$, $.005\le y_0<y_1\le1.7$, consists of such rational numbers with $a\le1$, $\delta\ge0$, $\mu_5=\mu_6=\mu_7=0$ and a positive balance, of $\rho=1$ or $\rho=y/y_1$, and of a rational $\sigma$ with $300000\sigma\le\vartheta(y_0)$, or $\le\vartheta(y_1)$ if $\rho=y/y_1$, such that scalar tests with $R^{40}_-$ prove, for every pair type $\tau$,
+\begin{equation}\label{eq:mid-w}
+\rho^{-1}\psi_p+\kappa_\tau+\sigma(\xi^7-b_7)>c_\tau\qquad(y_0\le y\le y_1,\ t\in I_\tau,\ t\le.485).
+\end{equation}
+
+\begin{lemma}\label{cor:ord-pricing}\label{lem:ord-window}
+Let $X$ be a configuration in $c$ with $\sum_{i<k<l}R_{ikl}\ge\delta$.
+
+\textup{(a)} Let $M_\nu\ge0$ whenever $\mu_\nu>0$, and let $f$ be a function with $\kappa_\tau(t_{ik})+f(t_{ik})\ge c_\tau$ for every pair $i<k$ of the type $\tau$. Then $H+\sum_{i<k}f(t_{ik})$ is at least the balance.
+
+\textup{(b)} If $c$ has a window certificate with this $\delta$ and $y\in[y_0,y_1]$, and if all $t_{ik}\le.485$, then $X$ is not a weak competitor.
+\end{lemma}
+
+\begin{proof}
+(a) Multiply \eqref{eq:hY} by $a$, use $aY_{rj}^2/n_r\ge z_{rj}Y_{rj}-n_rz_{rj}^2/(4a)$, and add $(1-a)H$. In the result, $(1-a)H+\sum_{r,j}z_{rj}Y_{rj}$ is the sum of $\kappa_{\tau_{ik}}(t_{ik})$ over the pairs plus $\sum_\nu\mu_\nu M_\nu$. (b) For a weak competitor, $M_1,\dots,M_4\ge0$, $0<\rho\le1$ and $300000\rho\sigma\le\vartheta(y)$, as $\vartheta(y)$ increases and $\vartheta(y)/y$ decreases. So (a) and \eqref{eq:mid-w} give $H+\sigma\Delta_7+\rho^{-1}\sum_{i<k}\psi_p(t_{ik})>0$. Multiplied by $\rho$, with $H\ge0$ and $\Delta_7\ge0$, this contradicts \eqref{eq:normalized}.
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+Let $y\le.18$.
+
+\textup{(a) (Computational.)} For $0\le\xi\le4.71$, $\psi_p\ge-.0213y\,g^2/(1-t)$ and $\psi_p\ge\theta(y)\ell(\xi)g^2$. Exactly $65$ of the $80$ ordinary cells have a margin greater than $\tfrac{639}{377090}$; the other $15$ are $\cS2$, \cell{EP5P2} and $13$ other nonslab cells \D{Section 11}. Each of these $15$ cells has numbers $0<a\le1$, $\mu_1,\dots,\mu_7\ge0$, $z_{rj}$, $c_\tau$ with a positive balance for $\delta=0$ and with $\kappa_\tau+\omega_\theta\ge c_\tau$ on $I_\tau$ for every pair type $\tau$, where $\theta=.14$ for \cell{EP5P2} and $\theta=.216$ otherwise.
+
+\textup{(b)} A minimizer $X$ of $E_{2p}$ that is not congruent to $P$ satisfies $C\le.65J$ and $H\le\tfrac{639}{377090}<.001695$, and it lies in no ordinary cell.
+\end{proposition}
+
+\begin{proof}
+(b) $X$ is a weak competitor, and $H+L_pJ\le A_pF+B_pC$ by \eqref{eq:first}, where $A_p<.05y$, $L_p>.13y$, $B_p<1.175L_p$ \D{Section 11}. By \eqref{eq:stationary-C} with the constants of Lemma \ref{lem:stationary} for $p\le1.18$ and $\mu<3.34$, $C<.667J$. Hence $H\le A_pF$, which bounds $F$ by \eqref{eq:lp} and then $\mu$ by \eqref{eq:mu}, and \eqref{eq:stationary-C} gives $C\le.65J$. Then $H\le A_pF-.236L_pJ\le y(.05F-.008W)$, as $J\ge\tfrac{54}{205}W$, and $H\le.0213yW$ by \eqref{eq:normalized} and (a). Summing $\tfrac{625}{81}h_0=2t^3+4t^2+\tfrac{73}{18}t+\tfrac{2g^2}{1-t}-\tfrac2{81}$ gives $F\le\tfrac{625}{162}H-W+\tfrac{25}{36}$, as $\sum_{i,k}t_{ik}^3=|\sum_ix_i^{\otimes3}|^2$. Eliminating $F$, $W$ gives $H\le\tfrac{639}{377090}$.
+
+So $M_1,\dots,M_7\ge0$, and by \eqref{eq:hmargin} a cell that contains $X$ is one of the $15$ cells of (a). As in the proof of Proposition \ref{prop:target}, (a) gives $T_{\theta(y)}(X)\le0$, hence $T_\theta(X)\le0$ for $\theta=.216>\theta(.18)$, and for $\theta=.14>\theta(.10)$ if $y\le.10$; but Lemma \ref{cor:ord-pricing}(a) with $\delta=0$ and $f=\omega_\theta$ gives $T_\theta(X)>0$ for the $\theta$ of the cell. For \cell{EP5P2} and $y\ge.10$, Lemma \ref{lem:ord-window}(b) applies by Proposition \ref{prop:target}(b), with the window $[.10,.20]$ of Proposition \ref{prop:ordinary}(a).
+\end{proof}
+
+\begin{proposition}\label{prop:ordinary}
+\textup{(a) (Computational.)} Let $\varpi=\tfrac1{50}h_0+\omega_{.88}-\sum_\nu\mu_\nu s_\nu$ with $10^7(\mu_1,\dots,\mu_5)=(4775,0,37504,10929,114578)$. On each of the intervals $[-.86,-.78]$, $[-.86,.485]$, $[-.78,-.34]$, $[-.78,.485]$, $[.21,.485]$, $\varpi$ is at least a rational number $\varpi_\iota$ \D{Section 11}; for a pair $i<k$ of a nonslab cell $c$, the interval $\iota(i,k)$ contains the $t\le.485$ of its interval in $c$. The number $\tfrac{49}{50}m_c+\sum_{i<k}\varpi_{\iota(i,k)}$ is positive for exactly $46$ of the $77$ nonslab cells $c$. Of the other $31$, $28$ have together $126$ window certificates with $\delta=0$, whose windows cover $[.18,1.7]$ for each cell; \cell{EP5P2} has seven with $\delta=0$, on the windows between consecutive numbers of $.10,.20,.30,.40,.50,.70,1,1.7$; \cell{EP3P2P2} has four with $\delta=.0015$, covering $[.18,1.7]$, and its configurations with all $t_{ik}\le.485$ have $\sum_{i<k<l}R_{ikl}\ge.0015$; the last is \cell{EP2P2P2P2P2}.
+
+\textup{(b)} For $y\ge.18$, no weak competitor lies in a nonslab cell other than \cell{EP2P2P2P2P2}.
+\end{proposition}
+
+\begin{proof}
+(b) Let $X$ be one, in the cell $c$. By Proposition \ref{prop:target}, all $t_{ik}<.485$ and $T_{.88}(X)\le0$. But for the $46$ cells, $T_{.88}(X)=\tfrac{49}{50}H+\sum_{i<k}\varpi(t_{ik})+\sum_\nu\mu_\nu M_\nu>0$ by \eqref{eq:hmargin} and (a). For the other $30$ cells, Lemma \ref{lem:ord-window}(b) applies.
+\end{proof}
+
+\subsection*{The three slabs}
+
+\begin{proposition}\label{prop:slabs}
+\textup{(a) (Computational.)} For $0\le\xi\le4.71$, $\psi_p>-.00152t^2$. For $y\ge.14$, $\psi_p>-k_0t^2$ for $.30\le\xi\le4.71$ and $\psi_p>k_1$ for $4.455\le\xi\le4.71$, where $(k_0,k_1)$ is $(.004y,.033y)$ if $y\le.30$ and $(.00152,.0122)$ otherwise. With explicit polynomials $a'$, $e'$, $c'$ of the degree four in $y$ such that $0<a'<1$ and $e'<0<c'$,
+\begin{equation}\label{eq:slab-s1}
+\psi_p+a'h_0+e'(\xi^7-b_7)-c's_1+(1-a')\tfrac{.00466}{45}>0\qquad(-.95\le t\le.57).
+\end{equation}
+A configuration in $\cS2$ with all $t_{ij}\le.485$ has $R_{01l}\ge\tfrac1{25000}$ and $R_{ajl}\ge\tfrac1{40000}\det G_{ajl}$ for $a\le1$ and $2\le j<l$, with the Gram matrix $G_{ajl}$ of $x_a$, $x_j$, $x_l$. Five window certificates of $\cS2$ with $\rho=1$ and $\delta=.00094$ cover $[.14,1.7]$.
+
+\textup{(b)} For $y\ge.18$, no weak competitor lies in a slab.
+\end{proposition}
+
+\begin{proof}
+(b) Let $X$ be one. By \eqref{eq:o1}, $t_{ij}<.57$ and $\sumij t_{ij}^2<7.964$, and by Table \ref{tab:slabs} all $t_{ij}\ge-.95$ in $\cS1$ and $t_{ij}\ge-.90$ in $\cS2$. In $\cS0$, \eqref{eq:normalized} and (a) give $H<.00152\cdot7.964<.0122<m_{\cS0}$. In $\cS1$, the sum of \eqref{eq:slab-s1} over the pairs is $H+\sumij\psi_p(t_{ij})>(1-a')(H-.00466)-e'\Delta_7+c'C\ge0$, since $H\ge m_{\cS1}>.00467$. In $\cS2$, a pair with $t_{kl}\ge.485$ would give $\sumij\psi_p(t_{ij})>k_1-k_0\sumij t_{ij}^2>0$, since $k_1>7.964k_0$. The last two contradict \eqref{eq:normalized}. So all $t_{ij}<.485$. For $a=0,1$, the sum of $\det G_{ajl}$ over $2\le j<l$ exceeds $12.4$, by \eqref{eq:directionalsums}, \eqref{eq:o1} and $t_{01}\le-.86$ \D{Section 12}. So $\sum_{i<j<l}R_{ijl}>\tfrac8{25000}+\tfrac{2\cdot12.4}{40000}=.00094$ by (a) and $R_{ijl}\ge0$, and Lemma \ref{lem:ord-window}(b) applies.
+\end{proof}
+
+\subsection*{The cell of five disjoint pairs}
+In the cell \cell{EP2P2P2P2P2}, which has the least margin $m_0$, squares of the degrees $k\le3$ of \eqref{eq:hroots} are retained as well. Let $i'$ be the label joined to $i$ by an edge. The certificate has one class and the pair types $0$ of the five edges $\{i,i'\}$ and $1$ of the other pairs. The $40$ \emph{marked triples} of an edge and a third label $j$ have the same slack $S(z,u,v)$, a function of $z=t_{ii'}$, $u=t_{ij}$, $v=t_{i'j}$. For a column $\nu$ of $L_k$ let $B_z=b_{k\nu,0}(z)$, $B_u=b_{k\nu,1}(u)$, $B_v=b_{k\nu,1}(v)$. With the $K_k$ of Section \ref{sec:comparisons}, $\eta=.92624412$ and the rational numbers $a_{k\nu}$ of \D{Section 13}, let
+\begin{gather*}
+A=\sum_{k\le3,\,\nu}\Bigl[a_{k\nu}\bigl\{\tfrac14(1-z^2)^kB_z+K_k(z,u;v)B_u+K_k(z,v;u)B_v\bigr\}-\frac{a_{k\nu}^2}{16\eta}(1-z^2)^k\Bigr],\\
+q=(1-\eta)h_0-.01573927s_3+\omega_{.88}-\tfrac{.00849950}{5000}(\xi^7-b_7),\\
+\mathcal R(z,u,v)=\tfrac1{40}\eta m_0+\eta S+A+\tfrac18q(z)+\tfrac12(q(u)+q(v)).
+\end{gather*}
+
+\begin{proposition}\label{prop:matching}
+\textup{(a) (Computational.)} $\mathcal R(z,u,v)>0$ for $z\in[-.86,-.78]$ and $u,v\in[-.78,.485]$, by a Bernstein test of its numerator on $111$ boxes.
+
+\textup{(b)} For $y\ge.18$, no weak competitor lies in the cell \cell{EP2P2P2P2P2}.
+\end{proposition}
+
+\begin{proof}
+(b) Let $X$ be one. By Proposition \ref{prop:target}, all $t_{ij}<.485$ and $T_{.88}(X)\le0$. By \eqref{eq:hmargin}, $H\ge m_0+\sum S+\sum_i\mathfrak S_i$, with sums over the marked triples here and below. Let $V$ be a vector of \eqref{eq:hroots} with the root $i$, and $E=Y_k(x_{i'}-zx_i)$. By the addition theorem, $\langle Y_k(x_j-t_{ij}x_i),Y_k(x_l-t_{il}x_i)\rangle=K_k(t_{ij},t_{il};t_{jl})$, so $|E|^2=(1-z^2)^k$. An edge lies in eight marked triples and another pair in two. So the sum of the inequalities $\eta|V|^2\ge a_{k\nu}\langle V,E\rangle-\tfrac1{4\eta}a_{k\nu}^2|E|^2$ over $i$, $k$, $\nu$ is $\eta\sum_i\mathfrak S_i\ge\sum A$ \D{Section 13}, and, since $M_3\ge0$ by \eqref{eq:centroid} and $\Delta_7\ge0$,
+\[
+T_{.88}(X)=\eta H+\sumij q(t_{ij})+.01573927M_3+\tfrac{.00849950}{5000}\Delta_7\ge\sum\mathcal R(z,u,v)>0.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:middle}
+Let $1.005\le p\le2.70$. Then every minimizer of $E_{2p}$ is congruent to $P$.
+\end{proposition}
+
+\begin{proof}
+Let $X$ be a minimizer that is not congruent to $P$. It is a weak competitor, and the relabelling of Proposition \ref{prop:cover}(c) is again such a minimizer, in an ordinary cell. This contradicts Proposition \ref{prop:lower}(b) if $y\le.18$, and Propositions \ref{prop:slabs}(b), \ref{prop:matching}(b) and \ref{prop:ordinary}(b) if $y\ge.18$.
+\end{proof}
+\section{The shell, the bridge and the tail}\label{sec:outer}
+
+For $p > 1$ let $\Psi_p = K_p - \lambda \mathcal{B}$ and $\pi_p(\xi) = \tfrac52(41 - 6\xi)\Psi_p(\xi)$ on $[0,6)$. By \eqref{eq:J}, the identity \eqref{eq:o3} reads
+\begin{equation}\label{eq:outer-o3}
+G_p = \lambda \Delta_7 + hH - dC + \sum_{i<j} \pi_p(\xi_{ij}) j(t_{ij}),
+\end{equation}
+and $\lambda \Delta_7 \ge 0$ by Proposition \ref{lem:powers}. By \eqref{eq:fp-interp} and \eqref{eq:fp-remainder}, $K_p'(0)$ is explicit in $p$, $2^p$ and $(\tfrac56)^p$ \D{Section 15}. Since $K_p'' \ge 0$ by \eqref{eq:D1}, $\mathcal{B}' < 53$ on $[0,6)$ and $\lambda > 0$, the number $\varsigma_p = K_p'(0) - 53\lambda$ satisfies
+\begin{equation}\label{eq:outer-increment}
+\Psi_p(\xi) - \Psi_p(\eta) \ge \varsigma_p (\xi - \eta) \qquad (0 \le \eta \le \xi < 6).
+\end{equation}
+
+\begin{lemma}\label{lem:outer-secant}
+Let $C > 0$ and $e = m / \sqrt C$, with $a_i$, $\mu$, $v_e$ as for \eqref{eq:veBe}, and let $b_{ij} = a_i + a_j$, $k(t) = \frac{115 - 90t}{54(1-t)}$ and $Y_e = \sum_{i<j} \frac{g(t_{ij})}{1 - t_{ij}} b_{ij}$. Then, for all positive numbers $T_{ij}$,
+\begin{gather}
+v_e = .36(12.5 + \mu) \sqrt C + .36Y_e, \label{eq:outer-secant} \\
+Y_e^2 \le \Bigl( \sum_{i<j} T_{ij} j(t_{ij}) \Bigr) \Bigl( \sum_{i<j} \frac{k(t_{ij}) b_{ij}^2}{T_{ij}} \Bigr). \label{eq:outer-cauchy}
+\end{gather}
+Also $\sum_{i<j} b_{ij}^2 = 8\mu + C$, $b_{ij}^2 \le \tfrac23 \xi_{ij}$, and $k(t) < 2$ for $t \le -.65$, $k(t) < 2.75$ for $t \le .57$.
+\end{lemma}
+
+\begin{proof}
+Sum \eqref{eq:secant} with the weights $b_{ij}$, and use \eqref{eq:vectorsums}, \eqref{eq:directionalsums}, $g^2 / (1-t)^2 = kj$, the inequality of Cauchy and Schwarz, $b_{ij}^2 \le |x_i + x_j|^2$, and that $k$ increases.
+\end{proof}
+
+The shell uses the cutpoints $(z_1, \dots, z_4) = (.34, .42, .66, 1.05)$ and the prices $(T_1, \dots, T_5) = (.03, .06, .12, .33, .70)$. Let $T(\xi) = T_i$ for $z_{i-1} \le \xi < z_i$, with $z_0 = 0$ and $z_5 = 6$, let $T^\circ = T$ on $[.30, 6)$ and $T^\circ = -.14$ on $[0, .30)$, and let $J_T = \sum_{i<j} T(\xi_{ij}) j(t_{ij}) \ge .03J$.
+
+\begin{computation}\label{comp:shell}
+Let $2.70 \le p \le 3.05$. Then $h > 15$, $d < .62$, $\varsigma_p > .0035$, $\Psi_p(2.5) > \tfrac15\cdot .4\cdot .70$, and $\Psi_p(\xi_0) > .4T_0 / (41 - 6\xi_0)$ for the six pairs $(\xi_0, T_0) = (0, -.14)$, $(.30, .03)$, $(.34, .06)$, $(.42, .12)$, $(.66, .33)$, $(1.05, .70)$ of the left ends of the intervals of $T^\circ$ and its values there. The slack \eqref{eq:sigma} satisfies $\sigma(t) \ge .06$ for $.479 \le t \le .57$.
+\end{computation}
+
+\begin{proposition}[The shell]\label{prop:shell}
+Let $2.70 \le p \le 3.05$. Then every configuration $X$ with $E_{2p}(X) \le E_{2p}(P)$, in particular every minimizer of $E_{2p}$, is congruent to $P$.
+\end{proposition}
+
+\begin{proof}
+Let $X$ be a weak competitor at $p$; it satisfies \eqref{eq:o1} and violates \eqref{eq:R}.
+
+\emph{The prices.} The inequality $\pi_p(\xi) \ge T_0$ means $\Psi_p(\xi) \ge \varpi(\xi) = .4T_0 / (41 - 6\xi)$. For $T_0 \le .70$ and $\xi \le 2.5$ we have $\varpi' < .0025 < \varsigma_p$, so $\Psi_p - \varpi$ increases on $[\xi_0, 2.5]$ by \eqref{eq:outer-increment}, and Computational statement \ref{comp:shell} gives $\pi_p \ge T^\circ$ on $[0, 2.5]$. For $\xi \ge 2.5$, $\Psi_p(\xi) \ge \Psi_p(2.5) > .4\cdot .70/5 > .4\cdot .70/(41 - 6\xi)$. So $\pi_p \ge T^\circ$ on $[0, 6)$.
+
+\emph{The counts.} Let $N_i$ be the number of the pairs with $\xi_{ij} < z_i$. Two pairs with $\xi < .34$ at one point would give a pair with $t > .57$ by Lemma \ref{lem:hcaps}(a), against \eqref{eq:o1}; so $N_1 \le 5$. Three pairs with $t < -.86$ at one point would give three pairs with $t > .479$ by Lemma \ref{lem:hcaps}(a), and then \eqref{eq:lp-retained} and the bound for $\sigma$ in Computational statement \ref{comp:shell} would give \eqref{eq:R}; so $N_2 \le 10$. Since $\sum_{i<j} t_{ij}^2 = \tfrac12(F + 15) < 7.964$ by \eqref{eq:pairsums} and \eqref{eq:o1}, $N_3$ and $N_4$ are bounded as well \D{Section 15}.
+
+\emph{The gap.} By \eqref{eq:outer-o3}, Computational statement \ref{comp:shell} and $T - T^\circ = .17$ on $[0, .30)$, $G_p \ge 15H - .62C + J_T - .17 \sum_{\xi_{ij} < .30} j(t_{ij})$. If a pair has $\xi_{ij} < .30$, that is, $t_{ij} < -.90$, then a relabelling of $X$ lies in $\cS0$ or $\cS1$ by Proposition \ref{prop:hcover}(a), so $H \ge m_{\cS1} > .00467$ by Proposition \ref{prop:margins}, and the at most five such pairs contribute less than $5H$. Hence
+\begin{equation}\label{eq:shell-gap}
+0 \ge G_p \ge 10H + J_T - .62C.
+\end{equation}
+
+\emph{The centroid.} If $C = 0$, then \eqref{eq:shell-gap} gives $H = J = 0$, and $X \cong P$ by Theorem \ref{thm:harmonic}, because $J(Q) > 0$ by $j(0) > 0$; this is excluded. Let $C > 0$. Since $1/T(\xi) = 1/T_5 + \sum_{i \,:\, \xi < z_i} (1/T_i - 1/T_{i+1})$, Lemma \ref{lem:outer-secant} with $T_{ij} = T(\xi_{ij})$, \eqref{eq:o1} and the counts give $Y_e^2 \le AJ_T$, where $A$ is $\tfrac{2.75}{.70}(8\mu + 1.07)$ plus a sum over the four cutpoints that the counts bound. With $v_e^2 \le 99.6H$ from \eqref{eq:cross}, \eqref{eq:outer-secant} and the inequality of Cauchy and Schwarz give $(12.5 + \mu)^2C \le \bigl( \tfrac{99.6}{10(.36)^2} + A \bigr) (10H + J_T)$, and a computation shows that $(12.5 + \mu)^2$ exceeds $.62$ times the first factor on the right for $\mu > 1.66$, which holds by \eqref{eq:o1}. So $.62C < 10H + J_T$, against \eqref{eq:shell-gap}.
+\end{proof}
+
+\begin{computation}\label{comp:bridge}
+Let $3.05 \le p \le \tfrac{15}4$. Then $A_p < .07$, $B_p < .18$, $h > 9$, $0 < d < .65$, $102.5 \Psi_p(0) > .45$ and $\varsigma_p > .01$.
+\end{computation}
+
+\begin{proposition}[The bridge]\label{prop:bridge}
+Let $3.05 \le p \le \tfrac{15}4$. Then every configuration $X$ with $E_{2p}(X) \le E_{2p}(P)$, in particular every minimizer of $E_{2p}$, is congruent to $P$.
+\end{proposition}
+
+\begin{proof}
+Here $G_p \le 0$. By \eqref{eq:first} and Computational statement \ref{comp:bridge}, $H \le A_p F + B_p C \le .07F + .18C$. With \eqref{eq:lp} a computation gives $C < 1.26$, $H < .30$, $t_{ij} < .57$ and, by \eqref{eq:mu}, $\mu < 3.37$. If $C > 0$, then $|B_e| \le \tfrac{9\mu}{2\cdot .86} < 18$ in \eqref{eq:veBe}, since $w(t_{ij}) < \tfrac1{.86}$ and $|a_ia_j| \le \tfrac12(a_i^2 + a_j^2)$; so $v_e^2 \le 4(22.5 + B_e)H \le 162H$ by \eqref{eq:boost-disc}. As for \eqref{eq:o2}, Lemma \ref{lem:outer-secant} with $T_{ij} = 1$ gives $.36(12.5 + \mu)\sqrt C \le \sqrt{162H} + .36\sqrt{2.75(8\mu + 1.26)J}$. As in the proof of \eqref{eq:centroid}, this gives $C \le 13H + .6J$ for $0 \le \mu \le 3.37$. By \eqref{eq:outer-increment} and Computational statement \ref{comp:bridge}, $\Psi_p(\xi) \ge \tfrac{.45}{102.5} + .01\xi \ge \tfrac{.4\cdot .45}{41 - 6\xi}$, that is, $\pi_p \ge .45$. So \eqref{eq:outer-o3} gives
+\begin{equation}\label{eq:bridge-gap}
+0 \ge G_p \ge 9H + .45J - .65C \ge .55H + .06J.
+\end{equation}
+Hence $H = J = 0$, and $X \cong P$ as in the shell.
+\end{proof}
+
+For the tail, let $q_0(\xi) = (\tfrac56)^p + b\xi + c\xi^2$ interpolate $f_p$ at the nodes $0, 1, 1$, and let $H_m(\xi) = \xi^m - (m-1) \xi^2 + (m-2) \xi$ for integers $m \ge 3$.
+
+\begin{lemma}\label{lem:tail-bracket}\label{lem:tail-sign}\label{lem:tail-coeff}
+Let $p \ge \tfrac{15}4$. There are an integer $k \ge 7$ and numbers $D_0 > 0$, $E_0 \ge 0$ such that
+\begin{equation}\label{eq:tail-l}
+l = q_0 + D_0H_k + E_0H_{k+1} = l(0) + B_0\xi + C_0\xi^2 + D_0\xi^k + E_0\xi^{k+1}
+\end{equation}
+satisfies $l \le f_p$ on $[0,6)$, with equality exactly for $\xi \in \{ 0, 1, \tfrac72 \}$, and $C_0 > 0$ and $B_0 + 6C_0 > 0$.
+\end{lemma}
+
+\begin{proof}
+Both $f_p - q_0$ and $H_m = \xi(\xi - 1)^2 \sum_{j=0}^{m-3} (m-2-j) \xi^j$ vanish at $0$ and doubly at $1$. Let $V_0$ and $W_0$ be the value and the derivative of $f_p - q_0$ at $\tfrac72$, and $\rho_m = H_m'(\tfrac72) / H_m(\tfrac72)$. Then $V_0 > 0$ by \eqref{eq:D2}, since $f_p''' > 0$, and a computation gives $W_0 > \rho_7V_0$ and $W_0 > \tfrac{2p}5V_0$. Since $\tfrac27m < \rho_m < \tfrac27(m+1)$ for $m \ge 7$, there is a $k \ge 7$ with $\rho_k \le W_0 / V_0 < \rho_{k+1}$, and $D_0H_k(\tfrac72) = \theta V_0$, $E_0H_{k+1}(\tfrac72) = (1 - \theta)V_0$ with a $\theta \in (0, 1]$ make $R = f_p - l$ vanish doubly at $\tfrac72$. On $(0,6)$, $R'''(\xi) / \xi^{k-3}$ is a strictly log-convex function minus an affine one, so $R'''$ has at most two zeros there, while by the theorem of Rolle another zero of $R$ in $(0,6)$, or a zero of $R''$ at $1$ or $\tfrac72$, would give three. So $R$ has no other zero, does not change its sign at $1$ and $\tfrac72$, and is positive near $6$. Finally $C_0 = c - (k-1)D_0 - kE_0$ and $B_0 + 6C_0 = p - 4 + 4(\tfrac56)^p - (5k-4)D_0 - (5k+1)E_0$ are positive by $V_0 < 2^p$, $W_0 < \rho_{k+1} V_0$ and a computation \D{Section 15}.
+\end{proof}
+
+\begin{proposition}[The tail]\label{prop:tail}
+Let $p \ge \tfrac{15}4$. Then $G_p(X) \ge 0$ for every configuration $X$, and $G_p(X) = 0$ if and only if $X \cong P$. In particular every minimizer of $E_{2p}$ is congruent to $P$.
+\end{proposition}
+
+\begin{proof}
+Since $l = f_p$ at $1$ and $\tfrac72$, and $\Delta_1 = \tfrac32C$, $\Delta_2 = 9C + \tfrac92F$ by \eqref{eq:pairsums},
+\begin{equation}\label{eq:tail-sum}
+G_p = \sum_{i<j} (f_p - l)(\xi_{ij}) + \tfrac32(B_0 + 6C_0)C + \tfrac92C_0F + D_0 \Delta_k + E_0 \Delta_{k+1}.
+\end{equation}
+All terms are nonnegative, by Lemma \ref{lem:tail-sign} and Proposition \ref{lem:powers}. If $G_p = 0$, then $C = F = 0$, and every $t_{ij}$ is $-1$, $\alpha$ or $\beta$. The value $-1$ does not occur, because $\sum_{i<j} g(t_{ij}) = \tfrac12F + \tfrac14C = 0$ and $g(-1) > 0$. So $J = 0$, and $H = 0$ by \eqref{eq:secant} and \eqref{eq:pairsums}; hence $X \cong P$ as in the shell. Conversely $G_p(P) = 0$ by \eqref{eq:Gp}, and $G_p$ is invariant under congruence. A minimizer has $G_p \le 0$ by \eqref{eq:Gp}, hence $G_p = 0$.
+\end{proof}
+\section{The exponents \texorpdfstring{$-2<s<2$}{-2 < s < 2}}\label{sec:sub}
+
+\begin{theorem}\label{thm:sub}
+Let $-2<s<2$, and let $X$ be a configuration that is admissible for $s$. Then $E_s(X)\ge E_s(Q)=m_Q(s)$, and equality holds if and only if $X\cong Q$.
+\end{theorem}
+
+In Sections \ref{sec:sub} to \ref{sec:cases}, $s=2p$ with $-1<p<1$, and
+\begin{equation}\label{eq:z}
+z=\tfrac12(1+t), \qquad z_{ij}=\tfrac12(1+t_{ij})\in[0,1], \qquad |x_i-x_j|^2=4(1-z_{ij}).
+\end{equation}
+By Lemma \ref{lem:reference}(b), $z$ has the values
+\begin{equation}\label{eq:qpm}
+q_-=\tfrac18(3-\sqrt5), \qquad \tfrac12, \qquad q_+=\tfrac18(3+\sqrt5)
+\end{equation}
+at $10$, $25$ and $10$ pairs of $Q$. For a function $f$ let
+\begin{equation}\label{eq:Qgap}
+\Delta f=\sum_{i<j}f(z_{ij})-10f(q_-)-25f(\tfrac12)-10f(q_+),
+\end{equation}
+and let $\bar m_k$ be the mean of $z^k$ over the $45$ pairs of $Q$. We write $w$ for the potential of \eqref{eq:H} as a function of $z$: for distinct points and $E_4=\sum_{i<j}|x_i-x_j|^{-4}$,
+\begin{equation}\label{eq:wz}
+w(z)=\frac1{4(1-z)}, \qquad \Delta w=H, \qquad \Delta(w^2)=E_4-\tfrac{49}4.
+\end{equation}
+For $0<a\le1$ let
+\begin{equation}\label{eq:psi}
+\psi_a(z)=\frac{z}{1-az}, \qquad \psi_1=4w-1.
+\end{equation}
+A configuration is \emph{capped} if $z_{ij}<\tfrac34$, that is, $t_{ij}<\tfrac12$, for all pairs; then its points are distinct.
+
+\begin{proposition}\label{prop:beta}
+Let $F_p(z)=\tfrac1p((1-z)^{-p}-1)$ for $p\ne0$, $F_0(z)=-\log(1-z)$, and let $X$ be admissible for $s=2p$. Then $E_s(X)-E_s(Q)$ is $|p|4^{-p}\Delta F_p$ if $p\ne0$, and $\tfrac12\Delta F_0$ if $p=0$. For a number $\kappa_p>0$ and $0\le z<1$, also for $z=1$ if $p<0$,
+\begin{equation}\label{eq:beta}
+F_p(z) = \kappa_p\int_0^1 a^p(1-a)^{-p}\psi_a(z)\dd a.
+\end{equation}
+Hence $E_s(X)\ge E_s(Q)$ if $\Delta\psi_a\ge0$ for all $0<a<1$, and $E_s(X)>E_s(Q)$ if moreover $\Delta\psi_a>0$ for one $a$.
+\end{proposition}
+
+\begin{proof}
+The first statement follows from \eqref{eq:potential} and \eqref{eq:z}. As $X$ is admissible, $z_{ij}<1$ if $p\ge0$, so we may sum \eqref{eq:beta} over the pairs; the last statement follows, as $\Delta\psi_a$ is continuous in $a$. For $p=0$, $\psi_a(z)$ is the derivative of $-\log(1-az)$ in $a$. For $p\ne0$, \eqref{eq:beta} is the identity $\int_0^\infty\tau^{|p|-1}(\tfrac{x}{\tau+x}-\tfrac1{\tau+1})\dd\tau = c\,(x^{|p|}-1)$, $c>0$, with $a=\tfrac\tau{1+\tau}$, $x=(1-z)^{-1}$ if $p>0$, and with $a=\tfrac1{1+\tau}$, $x=1-z$ if $p<0$.
+\end{proof}
+
+\section{Moment inequalities and the harmonic credit}\label{sec:qmoment}
+
+\begin{lemma}\label{lem:qmoments}
+\textup{(a)} For $k=4,5,6$ and $f_k(t)=(\tfrac12(1+t))^k-\bar m_k$ there are polynomials $K_k$ and $S_k$ with
+\begin{equation}\label{eq:cwidentity}
+\tfrac18(f_k(u)+f_k(v)+f_k(t)) = \sum_\pi (K_k+\tfrac16S_k)(\pi(u,v,t)) + \tfrac14\sum_{\tau=u,v,t} K_k(\tau,\tau,1)
+\end{equation}
+identically, with the six permutations $\pi$, such that $S_k\ge0$ at the inner products $(u,v,t)$ of three unit vectors, and $\sum_{i,j} K_k(\langle r,y_i\rangle,\langle r,y_j\rangle,\langle y_i,y_j\rangle)\ge0$ for all unit vectors $r,y_1,\dots,y_n$ of $\R^4$.
+
+\textup{(b)} Let $T_k(z)=\tfrac1{k+1}U_k(2z-1)+\tfrac19$. For every configuration, $\sum_{i<j}T_k(z_{ij})\ge0$ for $k\ge1$, and
+\begin{equation}\label{eq:moments}
+\Delta z^k\ge0 \quad (k=1,\dots,6), \qquad \Delta z = \tfrac14C, \qquad \Delta z^2 = \tfrac14C+\tfrac18F.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+(a) \textup{(Computational.)} The kernel verifies \eqref{eq:cwidentity} and the positive semidefiniteness of rational matrices $A_l$, $B$ with $K_k=\sum_lZ_l\,b_l(u)^TA_lb_l(v)$, where $Z_l(u,v,t)=q^lP_l((t-uv)/q)$, $q^2=(1-u^2)(1-v^2)$, with the Legendre polynomial $P_l$, and with $S_k$ a sum of terms $\omega\,c^TBc$ with vectors $b_l$, $c$ of polynomials and weights $\omega$ that are nonnegative at the inner products of three unit vectors \D{Section 17}. So $S_k\ge0$ there, and the sum of (a) is nonnegative as in the proof of Proposition \ref{lem:powers}, by the addition theorem in the orthogonal complement of $r$ and the theorem of Schur.
+
+(b) The first claim is Lemma \ref{lem:posdef}, as $U_k(1)=k+1$. The degrees $1$ and $2$ follow from \eqref{eq:pairsums}, as $C=F=0$ at $Q$, and the degree $3$ from $z^3=\tfrac{19}{144}+\tfrac7{16}T_1+\tfrac9{32}T_2+\tfrac1{16}T_3$, as the sums of $T_1$, $T_2$, $T_3$ over the pairs of $Q$ vanish. For $k\ge4$ it is a three-point bound \cite{CW12}: the sum of \eqref{eq:cwidentity} over the $120$ triples of points of $X$ has $\Delta z^k$ on the left, since a pair lies in eight triples. On the right the terms of $S_k$ are nonnegative, and those of $K_k$ form the sums of (a) for each point $r$ of $X$ and the nine other points.
+\end{proof}
+
+The polynomial $\mathcal{D}(z)=(z-\tfrac12)^2(z^2-\tfrac34z+\tfrac1{16})^2$ is nonnegative and vanishes at the values \eqref{eq:qpm}, so $\Delta(\mathcal{D}f)=\sum_{i<j}(\mathcal{D}f)(z_{ij})$ for every $f$. Let $\mathcal{C}(a)=a^6\mathcal{D}(1/a)>0$ for $0<a\le1$, and let $P_a(z)$ be the quotient of $z\,\mathcal{C}(a)-a^5\mathcal{D}(z)$ by $1-az$, so that
+\begin{equation}\label{eq:M2}
+\mathcal{C}(a)\psi_a(z) = P_a(z)+\frac{a^5\mathcal{D}(z)}{1-az}.
+\end{equation}
+
+\begin{proposition}\label{prop:small-a}
+Let $X$ be a configuration and $0<a\le\tfrac{40}{61}$. Then $\Delta\psi_a\ge0$.
+\end{proposition}
+
+\begin{proof}
+Let $\mu=0$ if $a\le\tfrac25$, and $\mu=\tfrac25$ otherwise. By \eqref{eq:M2}, $\mathcal{C}(a)\psi_a$ is the sum of $a^4\mathcal{D}(z)(\tfrac{a}{1-az}-\mu)$, which is nonnegative on $[0,1]$ as $\mu<a$, and of the polynomial $P_a+\mu a^4\mathcal{D}$, whose coefficients of $z,\dots,z^6$ are nonnegative \D{Section 18}. Now apply $\Delta$ and use \eqref{eq:moments}.
+\end{proof}
+
+The \emph{gate} is the inequality $\tfrac{55}8H\ge E_4-\tfrac{49}4$.
+
+\begin{proposition}\label{prop:credit}
+Let $-2<s<2$, and let $X$ be a configuration with $z_{ij}\le\tfrac34$ for all pairs. \textup{(a)} $\Delta\psi_a\ge0$ for $0<a\le\tfrac34$. \textup{(b)} If the gate holds, then $\Delta\psi_a\ge0$ for all $0<a<1$, and $E_s(X)\ge E_s(Q)$. \textup{(c)} If the gate holds with strict inequality, then $\Delta\psi_a>0$ for $\tfrac34\le a<1$, and $E_s(X)>E_s(Q)$.
+\end{proposition}
+
+\begin{proof}
+The points of $X$ are distinct, and $H\ge0$ by Theorem \ref{thm:harmonic}. By Proposition \ref{prop:small-a} let $a>\tfrac{40}{61}$. Let $\gamma=\tfrac{25(61a-40)}{5376(1-a)}>0$, $c_*=\tfrac{25}{64}(\tfrac{55}8-\tfrac{73}{21})$, and $\rho=0$ if $a\le\tfrac34$, $\rho=\min(1,\gamma/c_*)>0$ if $a\ge\tfrac34$. Eliminating $z^4$ and $z^5$ in \eqref{eq:M2} with $\mathcal{D}$ and with \eqref{eq:M2} for the parameter $1$, which gives the number $\tfrac{73}{21}$, one obtains on $[0,1)$
+$$
+\tfrac{\mathcal{C}(a)}{a^3(1-a)}\psi_a = (\gamma-\rho c_*)(w-\tfrac14)+\tfrac{25}{64}\rho\bigl(\tfrac{55}8(w-\tfrac14)-(w^2-\tfrac1{16})\bigr)+\Lambda+R-R(0),
+$$
+where $\Lambda$ is a nonnegative combination of $z$, $z^2$, $z^3$, $z^6$, and $R=\mathcal{D}f$ with $f\ge0$ on $[0,\tfrac34]$ \D{Section 18}. Here $\gamma-\rho c_*\ge0$. By \eqref{eq:moments} and \eqref{eq:wz}, $\Delta\psi_a$ is at least a positive multiple of $(\gamma-\rho c_*)H+\tfrac{25}{64}\rho(\tfrac{55}8H-(E_4-\tfrac{49}4))$. So $\rho=0$ gives (a), and $\rho>0$ gives (b) and (c). For the energies use Proposition \ref{prop:beta}.
+\end{proof}
+
+\section{The four cases}\label{sec:cases}
+
+\subsection*{A pair with $z_{ij}\ge\tfrac34$}
+For numbers $u$, $w_0$ let $g(x)=x^3-ux^2+(\tfrac32u^2-u)x-w_0$, $S(x)=(x+2u-1)g(x)^2$ and $R(x)=S(x)/(1-x)$. Then $S(1)-S(x)=(1-x)(c_0+c_1x+c_2x^2+c_3x^3+x^6)$ with numbers $c_j$. The letters $g$, $S$, $R$, $c_j$ have this meaning in this subsection only.
+
+\begin{proposition}\label{prop:marked}
+\textup{(a) (Computational.)} Let $\alpha_0<\dots<\alpha_7$ be the numbers $.65, .79, .85, .89, .925, .95, .975, 1$. For $0\le n\le6$ let $u=.82-\tfrac n{100}$, $w_0=.009-\tfrac n{500}$ and $x_0=\tfrac34\alpha_n$. Then $S(1)>0$ and $c_1,c_2,c_3>0$; $g(x_0)>0$, $g'(x_0)>0$ and $3x_0>u$; and $R(\tfrac34a)>10R(aq_-)+25R(\tfrac12a)+10R(aq_+)$ for $\alpha_n\le a\le\alpha_{n+1}$.
+
+\textup{(b)} Let $X$ be a configuration with $z_{ij}\ge\tfrac34$ for one pair. Then $\Delta\psi_a>0$ for $\tfrac{13}{20}\le a<1$, $\Delta\psi_a\ge0$ for $0<a<1$, and $E_s(X)>E_s(Q)$ for every $-2<s<2$ for which $X$ is admissible.
+\end{proposition}
+
+\begin{proof}
+(b) Let $\alpha_n\le a\le\alpha_{n+1}$, $a<1$. For this $n$ and $0\le z\le1$, the factorization of $S(1)-S(x)$ at $x=az$ gives
+$$
+aS(1)\psi_a(z) = c_0-S(1)+c_1az+c_2a^2z^2+c_3a^3z^3+a^6z^6+R(az).
+$$
+We apply $\Delta$. The powers of $z$ give nonnegative numbers by (a) and \eqref{eq:moments}. The function $R$ is nonnegative on $[0,1)$, as $2u>1$, and increasing on $[x_0,1)$, as $g(x_0+d)=g(x_0)+g'(x_0)d+(3x_0-u)d^2+d^3$. Since $x_0\le\tfrac34a\le az_{ij}<1$, the sum of $R(az_{kl})$ over the pairs of $X$ is at least $R(\tfrac34a)$, which exceeds the sum over the pairs of $Q$ by (a). As $aS(1)>0$, $\Delta\psi_a>0$. For $a<\tfrac{13}{20}<\tfrac{40}{61}$ use Proposition \ref{prop:small-a}, and for the energies Proposition \ref{prop:beta}.
+\end{proof}
+
+\subsection*{The ordinary cells}
+Let $b=\tfrac12(1+p)$, $c_1=c_2=1$ and $c_{k+1}(b)=c_k(b)\tfrac{k-1+2b}{k+1}$ for $k\ge2$, so that $0<c_k(b)\le1$ for $0\le b\le1$ and, by the binomial series, $F_p(z)=(1-b)z+b\sum_{k\ge1}c_k(b)z^k$ for $0\le z<1$. Let $\varepsilon=3(\tfrac23)^{48}$. For $k\le47$ the degree of $c_k$ is at most $45$; let $c_k=\sum_{i=0}^{45}v_{ik}B_i$ with $B_i(b)=\binom{45}ib^i(1-b)^{45-i}$, and $L_i(z)=\sum_{k=1}^{47}v_{ik}(z^k-\bar m_k)-\varepsilon$.
+
+\begin{proposition}\label{prop:sub-ordinary}
+\textup{(a) (Computational.)} For $0\le i\le45$ there are rational numbers $u_{i0},\dots,u_{i3},\eta_i\ge0$ and $d_i$ with $\tfrac9{20000}\eta_i+45d_i>0$ and, for $0\le z\le\tfrac34$,
+\begin{equation}\label{eq:modecert}
+L_i(z)-u_{i0}(z^6-\bar m_6)-\sum_{k=1}^3u_{ik}T_k(z)-\eta_i(w(z)-\tfrac12)-d_i > 0.
+\end{equation}
+In the certificate of the slab $\cS2$, $R_{01l}\ge21990233\cdot2^{-40}>\tfrac1{50000}$ for $2\le l\le9$ and every configuration with $t_{01}\in[-.90,-.86]$ and $t_{0l},t_{1l}\in[-.90,\tfrac12]$.
+
+\textup{(b)} Let $X$ be a capped configuration. If $H\ge\tfrac9{20000}$, then $E_s(X)>E_s(Q)$. If $X$ lies in one of the $80$ ordinary cells, then $H>\tfrac9{20000}$.
+\end{proposition}
+
+\begin{proof}
+(b) In the series of $F_p$ the terms with $k\ge48$ are nonnegative, and their sum is at most $b\varepsilon$ if $z\le\tfrac23$, which holds at the pairs of $Q$. With $\sum_iB_i=1$ this gives $\Delta F_p\ge(1-b)\Delta z+b\sum_iB_i(b)\sum_{j<l}L_i(z_{jl})$, where $\Delta z\ge0$ and $B_i(b)\ge0$. The sum of $w-\tfrac12$ over the pairs is $H$, so the sum of \eqref{eq:modecert} gives $\sum_{j<l}L_i(z_{jl})>\eta_iH+45d_i\ge\tfrac9{20000}\eta_i+45d_i>0$ by Lemma \ref{lem:qmoments}. Now use Proposition \ref{prop:beta}.
+
+By Proposition \ref{prop:margins}, $H$ is at least the margin of the cell, which exceeds $\tfrac9{20000}$ by \eqref{eq:margins} unless the cell is $\cS2$. There eight slacks of \eqref{eq:hmargin} exceed $\tfrac1{50000}$ by (a), as $X$ is capped, and $m_{\cS2}+\tfrac8{50000}>\tfrac9{20000}$.
+\end{proof}
+
+\subsection*{The cell $\cP$}
+Let $\varrho(t)=\tfrac1{100}g(t)^2-\tfrac1{45\cdot8200000}$, with $g$ as in \eqref{eq:g}. By \eqref{eq:hPcore}, $\sum_{i<j}\varrho(t_{ij})\le H$ for every configuration of distinct points in $\cP$.
+
+\begin{proposition}\label{prop:sub-pcore}
+\textup{(a) (Computational.)} Let $-.78\le t\le.57$ and $w=w(z)$. Then
+\begin{equation}\label{eq:ppair}
+4.10(w-\tfrac12)+1.65\varrho(t)+\tfrac{49}{180}-w^2-3.5774(z^6-\bar m_6)-1.2128\,T_1(z)-.3386\,T_2(z) \ge \tfrac1{2499}.
+\end{equation}
+\textup{(b)} If $X$ lies in the cell $\cP$, then its points are distinct, and $\tfrac{55}8H-(E_4-\tfrac{49}4)>\tfrac{45}{2500}$.
+\end{proposition}
+
+\begin{proof}
+(b) The points are distinct, as $t_{ij}\le.57$. We add \eqref{eq:ppair} over the $45$ pairs. The sums of $w-\tfrac12$, of $\varrho$ and of $\tfrac{49}{180}-w^2$ are $H$, at most $H$, and $\tfrac{49}4-E_4$; those of $z^6-\bar m_6$, $T_1$ and $T_2$ are nonnegative by Lemma \ref{lem:qmoments}. Hence $\tfrac{23}4H-(E_4-\tfrac{49}4)\ge\tfrac{45}{2499}$, and $H\ge0$ by Theorem \ref{thm:harmonic}.
+\end{proof}
+
+\subsection*{The cell $\cQ$}
+With \eqref{eq:hrefgram} let $y_{ij}=\tfrac12(1+t^Q_{ij})$; this is $q_-$ at the edges of $C_5C_5$, $q_+$ at the other pairs in the same set, the \emph{shallow pairs}, and $\tfrac12$ at the $25$ other pairs. Let $r^2=\|G-G^Q\|_{\Frob}^2=8\sum_{i<j}(z_{ij}-y_{ij})^2$, $\delta=\tfrac3{25000000}$, $A(z,y)=\tfrac{256}{2000}(z-\tfrac34+y)^2$ for $y\ne\tfrac12$, and $A(z,\tfrac12)=\tfrac1{25}$. A \emph{model} consists of rational numbers $\eta,h_1,h_2,h_3,h_6>0$; for a model let $h(z)=h_1z+h_2z^2+h_3z^3+h_6z^6$ and $\mathcal{G}=(\tfrac{55}8-\eta)w-w^2-h$, and let $T(z,y)=[y,y,z]\,\mathcal{G}$ be the divided difference \eqref{eq:D1} for $0\le y,z<1$.
+
+\begin{proposition}\label{prop:sub-qcore}
+\textup{(a) (Computational.)} There are two models, the \emph{outer model} with $\eta=\tfrac{61}{20}$ and the \emph{inner model} with $\eta=\tfrac{13}4$, such that $\mathcal{G}'$ vanishes at the three values \eqref{eq:qpm} and $T(z,y)+\eta\mathcal{L}(z,y)>0$ for $y\in[.095,.096]\ni q_-$, $y=\tfrac12$ and $y\in[.654,.655]\ni q_+$ with, respectively, $z$ in $[.07,.11]$, $[.33,.75]$, $[.6084,.75]$ and $\mathcal{L}=A(z,y)-8\delta\cdot29^2$ for the outer model, and $z$ in $[.082,.109]$, $[.487,.513]$, $[.641,.668]$ and $\mathcal{L}=\tfrac{13}{1250}$ for the inner model.
+
+\textup{(b)} Let $X$ be a capped configuration that lies in the cell $\cQ$, such that the deep pairs of $X$ are exactly the edges of the graph $C_5C_5$ and $t_{ij}>-.86$ for all $i\ne j$. Then $X\cong Q$, or $\tfrac{55}8H-(E_4-\tfrac{49}4)>0$.
+\end{proposition}
+
+\begin{proof}
+(b) By the hypotheses and by Lemma \ref{lem:hcaps}(a) for the shallow pairs, whose labels have a common deep neighbour, the numbers $z_{ij}$ lie in the intervals of the outer model. Since $4t^2+2t-1=16(z-q_-)(z-q_+)$, the inequality \eqref{eq:hQcore} reads $\sum_{i<j}(z_{ij}-y_{ij})^2A(z_{ij},y_{ij})\le H+\delta$. Here $A\ge.032$, so $\tfrac1{250}r^2\le H+\delta$, and with Theorem \ref{thm:hlocal} for $r^2\le\tfrac1{22500}$ a computation gives $H\ge.0013\,r^2$. We take the outer model if $r\ge\tfrac1{29}$, and the inner model if $r<\tfrac1{29}$; in this case $|z_{ij}-y_{ij}|\le r/\sqrt8$, and $z_{ij}$ lies in the interval of the inner model. With $\mathcal{L}_{ij}=\mathcal{L}(z_{ij},y_{ij})$, in both cases $\sum_{i<j}(z_{ij}-y_{ij})^2\mathcal{L}_{ij}\le H$, by $29^2r^2\ge1$, respectively $\tfrac{13}{1250}\cdot\tfrac18=.0013$, and $T(z_{ij},y_{ij})+\eta\mathcal{L}_{ij}>0$. Now $\Delta h\ge0$ by \eqref{eq:moments}, and $\mathcal{G}(z)-\mathcal{G}(y)=(z-y)^2T(z,y)$ at the three values $y$ by \eqref{eq:D2}. So by \eqref{eq:wz}
+$$
+\tfrac{55}8H-(E_4-\tfrac{49}4) = \Delta\mathcal{G}+\eta H+\Delta h \ge \sum_{i<j}(z_{ij}-y_{ij})^2(T(z_{ij},y_{ij})+\eta\mathcal{L}_{ij}),
+$$
+which is positive unless $z_{ij}=y_{ij}$ for all pairs; then $X\cong Q$ by Lemma \ref{lem:congruence}.
+\end{proof}
+
+\section{The proofs of the theorems}\label{sec:total}
+
+\begin{proof}[Proof of Theorem \ref{thm:sub}]
+Congruent configurations have the same energy, and $E_s(Q)=m_Q(s)$ by Lemma \ref{lem:reference}(d). Let $X$ be admissible for $s$ and $X\not\cong Q$. If $X$ is not capped, Proposition \ref{prop:marked} applies. Otherwise $t_{ij}<\tfrac12<.57$, and a relabelling $X'$ of $X$ satisfies one of the statements of Proposition \ref{prop:hcover}; it is capped, $X'\not\cong Q$, and it has the same $E_s$, $H$ and $E_4$ as $X$. In the cases (a) and (b) it lies in an ordinary cell, and Proposition \ref{prop:sub-ordinary} applies. In the cases (c) and (d), Propositions \ref{prop:sub-pcore} and \ref{prop:sub-qcore} give the gate with strict inequality, and Proposition \ref{prop:credit}(c) applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+By Lemma \ref{lem:reference}, the theorem is Theorem \ref{thm:sub} for $-2<s<2$, Theorem \ref{thm:harmonic} for $s=2$ and Theorem \ref{thm:super} for $s>2$; for $s\ge2$ the points of an admissible configuration are distinct.
+\end{proof}
+\section{The proof in Lean}\label{sec:lean}
+
+Table \ref{tab:lean} names the main theorems of Lean of the statements; in its first column, Comp.\ is a computational statement. A file without a folder is a file of \file{LeanCode/RieszProof/} for Sections \ref{sec:prelim} to \ref{sec:outer}, and of \file{LeanCode/Subharmonic/} for Sections \ref{sec:sub} to \ref{sec:total}; we omit the prefixes \lean{Riesz10S3.} and \lean{Subharmonic.} of the names of their theorems.
+
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.345\textwidth}@{}}
+\caption{The statements of this note and their theorems of Lean.}\label{tab:lean}\\
+\toprule
+statement & theorems of Lean & file \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\endfoot
+Thm.~\ref{thm:main} & \lean{PetersenRiesz.riesz\_minimizers}, \lean{PetersenRiesz.Verified.riesz\_minimizers} & \file{Showcase.lean}, \file{Showcase_WithProofs.lean} \\
+Lem.~\ref{lem:pairsums} & \lean{sum\_pair\_inner\_sq}, \lean{variance\_frame\_bound} & \file{Geometry.lean}, \file{FrameVariance.lean} \\
+Lem.~\ref{lem:reference} & \lean{energy\_P}, \lean{frameOperator\_P}, \lean{frameOperator\_Q} & \file{Reference.lean}, \file{ReferenceFrames.lean} \\
+Lem.~\ref{lem:congruence} & \lean{congruent\_P\_of\_centered\_two\_distance} & \file{GramRigidity.lean} \\
+Lem.~\ref{lem:posdef} & \lean{CAP.LP.M1\_nonneg}, \lean{CAP.LP.M2\_nonneg}, \lean{CAP.LP.M3\_nonneg} & \file{LeanCode/CAP/Schema/LP/Sphere3.lean} \\
+Thm.~\ref{thm:harmonic} & \lean{harmonic\_endpoint}, \lean{Harmonic10S3.harmonic\_energy\_10\_points\_S3} & \file{Endpoint.lean}, \file{LeanCode/S3N10/HarmonicTheorem.lean} \\
+Lem.~\ref{lem:lp} & \lean{S3N10.sep\_h\_nonneg}, \lean{S3N10.sep\_hchi\_nonneg}, \lean{harmonic\_LP\_retained} & \file{LeanCode/S3N10/Separation.lean}, \file{RetainedLP.lean} \\
+Lem.~\ref{lem:hcaps} & \lean{S3N10.Cover.inner\_ge\_of\_two\_le}, \lean{S3N10.Cover.inner\_ge\_cap} & \file{LeanCode/S3N10/Cover.lean} \\
+Prop.~\ref{prop:hcover} & \lean{S3N10.cover} & \file{LeanCode/S3N10/Cover.lean} \\
+Prop.~\ref{prop:hidentity} & \lean{HarmonicRetained.cell\_identity} & \file{MatchingCertRetained.lean} \\
+Prop.~\ref{prop:margins} & \lean{CellCert.margin\_minima}, \lean{CellCert.margin\_of\_inCell} & \file{CellCert.lean}, \file{CellCertCover.lean} \\
+Cor.~\ref{cor:hretained} & \lean{Ordinary.retained\_root} & \file{OrdinaryRetained.lean} \\
+Prop.~\ref{prop:hcores} & \lean{N10Cert.P.core}, \lean{N10Cert.Q.core} & \file{Certificates/CellP/Bound.lean}, \file{Certificates/CellQ/Bound.lean} \\
+Thm.~\ref{thm:hlocal} & \lean{S3N10.local\_P}, \lean{S3N10.local\_Q} & \file{LeanCode/S3N10/LocalP.lean}, \file{LeanCode/S3N10/LocalQ.lean} \\
+Thm.~\ref{thm:super} & \lean{riesz\_minimizers}, \lean{riesz\_minimizers\_of\_ranges} & \file{Superharmonic.lean} \\
+Lem.~\ref{lem:minimizers} & \lean{exists\_energy\_minimizer}, \lean{sharp\_of\_classification} & \file{Attainment.lean}, \file{Assembly.lean} \\
+Lem.~\ref{lem:ratios} & \lean{ScalarCert.log\_two\_enclosure}, \lean{Moments.firstA\_lt}, \lean{Moments.firstB\_lt\_firstL} & \file{ScalarCertTaylor.lean}, \file{MomentsRatios.lean} \\
+Prop.~\ref{prop:first} & \lean{Moments.first\_remainder}, \lean{Moments.first\_comparison} & \file{FirstComparison.lean} \\
+Lem.~\ref{lem:weak} & \lean{weak\_competitor\_fails\_R}, \lean{weak\_competitor\_budget\_of\_le305} & \file{WeakCompetitor.lean} \\
+Prop.~\ref{prop:boost} & \lean{boost\_energy}, \lean{harmonic\_boost\_discriminant} & \file{Conformal.lean}, \file{ConformalHarmonic.lean} \\
+Lem.~\ref{lem:secant} & \lean{directional\_secant\_bound}, \lean{crossResidual\_bound} & \file{ConformalBounds.lean}, \file{ConformalCross.lean} \\
+Prop.~\ref{cor:centroid} & \lean{cross\_secant}, \lean{centroid\_budget\_of\_weak\_bounds} & \file{ConformalCross.lean}, \file{ConformalCentroid.lean} \\
+Lem.~\ref{lem:stationary} & \lean{minimizer\_power\_force\_zero}, \lean{Middle.stationary\_directional\_bound} & \file{Conformal.lean}, \file{MiddleStationary.lean} \\
+Prop.~\ref{prop:mixed} & \lean{Moments.mixedIdentity}, \lean{Moments.mixedCloud} & \file{Moments.lean}, \file{MomentsCloud.lean} \\
+Comp.~\ref{comp:powerresidual} & \lean{Triangle.residual\_nonneg}, \lean{Triangle.block\_posDef} & \file{TriangleNonneg.lean}, \file{TriangleCert.lean} \\
+Prop.~\ref{lem:powers} & \lean{Moments.powerGap\_nonneg}, \lean{Petersen.PowerLift.fourToAll} & \file{VerifiedPowers.lean}, \file{LeanCode/PowerLift.lean} \\
+Lem.~\ref{lem:rounding} & \lean{Middle.round\_moments}, \lean{Middle.rounded\_gram\_of\_frobenius} & \file{MiddlePCore.lean}, \file{MiddleRounding.lean} \\
+Prop.~\ref{prop:collar} & \lean{Middle.collar\_minimizer} & \file{MiddleCollarTheorem.lean} \\
+Lem.~\ref{lem:normalized} & \lean{ScalarMiddle.coefficient\_bounds}, \lean{Middle.normalized\_weak} & \file{ScalarCertMiddle.lean}, \file{MiddleTransfer.lean} \\
+Prop.~\ref{prop:cover} & \lean{Middle.middle\_cover}, \lean{Middle.core\_exclusion} & \file{MiddleCover.lean}, \file{MiddleTransfer.lean} \\
+Prop.~\ref{prop:target} & \lean{Middle.cap\_from\_prices}, \lean{Middle.target\_nonpositive} & \file{MiddleTransfer.lean} \\
+Lem.~\ref{lem:ord-window} & \lean{Ordinary.cell\_price\_bound}, \lean{Middle.window\_exclusion} & \file{OrdinaryRetained.lean}, \file{MiddleWindowApplication.lean} \\
+Prop.~\ref{prop:lower} & \lean{CellCert.lower\_band\_inventory}, \lean{Middle.lower\_noncore} & \file{CellCert.lean}, \file{MiddleLowerComplete.lean} \\
+Prop.~\ref{prop:ordinary} & \lean{CellCert.common\_inventory}, \lean{Middle.upper\_ordinary\_exclusion} & \file{CellCertCensusData.lean}, \file{UpperCellCover.lean} \\
+Prop.~\ref{prop:slabs} & \lean{Slabs.ordinary\_det\_gt}, \lean{Slabs.slab\_middle\_from\_certificates} & \file{SlabDeterminants.lean}, \file{SlabAssembly.lean} \\
+Prop.~\ref{prop:matching} & \lean{MatchingCert.residual\_pos}, \lean{MatchingCert.matching\_bandTarget\_pos} & \file{MatchingCertResidual.lean}, \file{MatchingCertTarget.lean} \\
+Prop.~\ref{prop:middle} & \lean{Middle.classify\_from\_certificates}, \lean{Middle.classify\_from\_cells} & \file{AnalyticMiddle.lean}, \file{MiddleAssembly.lean} \\
+Lem.~\ref{lem:outer-secant} & \lean{directional\_centroid\_secant}, \lean{directional\_secant\_bound} & \file{ConformalSecant.lean}, \file{ConformalBounds.lean} \\
+Comp.~\ref{comp:shell} & \lean{ScalarShell.coefficient\_bounds}, \lean{harmonicLPSlack\_shell\_mark} & \file{ScalarCertShell.lean}, \file{ShellMarks.lean} \\
+Prop.~\ref{prop:shell} & \lean{petersen\_on\_shell}, \lean{Middle.shell\_minimizer\_of\_seven} & \file{Superharmonic.lean}, \file{MiddleShellTheorem.lean} \\
+Comp.~\ref{comp:bridge} & \lean{ScalarCover.Bridge.coefficient\_bounds}, \lean{PolePrices.bridge\_bounds} & \file{ScalarCertBridge.lean}, \file{PolePrices.lean} \\
+Prop.~\ref{prop:bridge} & \lean{Bridge.petersenAt}, \lean{bridge\_centroid\_budget} & \file{BridgeClassification.lean}, \file{ConformalBridge.lean} \\
+Lem.~\ref{lem:tail-sign} & \lean{Tail.tail\_minorant}, \lean{Tail.tail\_coefficients} & \file{TailMinorant.lean}, \file{TailCoefficients.lean} \\
+Prop.~\ref{prop:tail} & \lean{Tail.petersenAt}, \lean{Tail.weak\_two\_distances} & \file{TailClassification.lean}, \file{TailCloud.lean} \\
+Thm.~\ref{thm:sub} & \lean{pentagons\_minimize}, \lean{pentagons\_of\_local\_estimates} & \file{Main.lean}, \file{Analytic.lean} \\
+Prop.~\ref{prop:beta} & \lean{energy\_gap\_pos\_power}, \lean{energy\_gap\_neg\_power}, \lean{strict\_of\_resolvents} & \file{Normalization.lean}, \file{BetaCloud.lean} \\
+Lem.~\ref{lem:qmoments} & \lean{CWThreePoint.pair\_bound}, \lean{moments\_one\_to\_six} & \file{CWThreePoint.lean}, \file{Moments.lean} \\
+Prop.~\ref{prop:small-a} & \lean{Resolvent.small\_gap}, \lean{Resolvent.small\_identity} & \file{Transfer.lean} \\
+Prop.~\ref{prop:credit} & \lean{Resolvent.capped\_gap}, \lean{Resolvent.capped\_gap\_strict} & \file{Transfer.lean} \\
+Prop.~\ref{prop:marked} & \lean{Marked.certifiedRows}, \lean{uncapped\_energy\_strict} & \file{MarkedCertificate.lean}, \file{MarkedApplication.lean} \\
+Prop.~\ref{prop:sub-ordinary} & \lean{Ordinary.residual\_pos}, \lean{ordinary\_strict} & \file{OrdinaryCert.lean}, \file{OrdinaryComparison.lean} \\
+Prop.~\ref{prop:sub-pcore} & \lean{PCore.pair\_bound}, \lean{PCore.gate} & \file{PCoreCert.lean}, \file{PCore.lean} \\
+Prop.~\ref{prop:sub-qcore} & \lean{QCore.outerDeep}, \lean{QCore.innerModelDeep}, \lean{QCore.gate} & \file{QCoreCert.lean}, \file{QCore.lean} \\
+\end{longtable}
+}
+
+\subsection*{What the theorem rests on}
+The project uses Lean 4.33.0 and the revision of Mathlib pinned in \file{lake-manifest.json}. No file uses \lean{native\_decide}, \lean{sorry} or an additional axiom: the theorem \lean{PetersenRiesz.riesz\_minimizers} depends on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} alone, as the file \file{Showcase.lean} tests. The computational statements are evaluations of checkers on certificates of exact rational numbers by \lean{decide +kernel} \D{Appendix D}. To check the proof, run \lean{lake exe cache get} and \lean{lake build} in the root folder.
+
+
+\begin{thebibliography}{9}
+
+\bibitem{CW12} H.~Cohn and J.~Woo, \emph{Three-point bounds for energy minimization}, J. Amer. Math. Soc. \textbf{25} (2012), 929--958.
+
+\bibitem{D} \emph{The minimal Riesz energies of ten points on the three-sphere: the detailed proof}. The file \file{detailed_proof.pdf} of this folder.
+
+\bibitem{H10} \emph{The minimal harmonic energy of ten points on the three-sphere: the arguments of the proof}, and its Lean verification, \href{https://github.com/lukasliehr/Harmonic-Energy-10-Points-S3/tree/ecf1d5ecae6104e482112485d1250378adc60efa}{\nolinkurl{github.com/lukasliehr/Harmonic-Energy-10-Points-S3}}, revision \texttt{ecf1d5e}.
+
+\end{thebibliography}
+
+\end{document}
