@@ -1,0 +1,19 @@
+import RieszProof.CellWindowCompactData.P0620
+import RieszProof.CellWindowCompactData.P0621
+import RieszProof.CellWindowCompactData.P0622
+import RieszProof.CellWindowCompactData.P0623
+import RieszProof.CellWindowCompactData.P0624
+import RieszProof.CellWindowCompactData.P0625
+import RieszProof.CellWindowCompactData.P0626
+import RieszProof.CellWindowCompactData.P0627
+import RieszProof.CellWindowCompactData.P0628
+import RieszProof.CellWindowCompactData.P0629
+namespace Riesz10S3.CellCert.WindowPoly.Compact
+open ScalarBivar
+noncomputable section
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+
+end
+end Riesz10S3.CellCert.WindowPoly.Compact

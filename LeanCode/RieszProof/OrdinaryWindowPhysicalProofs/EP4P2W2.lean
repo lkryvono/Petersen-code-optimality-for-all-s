@@ -1,0 +1,11 @@
+import RieszProof.OrdinaryPhysicalKernel
+namespace Riesz10S3.Ordinary
+open CellCert PhysicalKernel
+noncomputable section
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem physical_EP4P2W2 : RowOK .EP4P2 (ofWindow ((windows .EP4P2)[2]'(by decide +kernel))) := by decide +kernel
+
+end
+end Riesz10S3.Ordinary

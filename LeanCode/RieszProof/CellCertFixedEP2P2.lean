@@ -1,0 +1,126 @@
+import RieszProof.CellCertFixedBinding
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+
+namespace Riesz10S3.CellCert.FixedEP2P2
+
+open CAP.UniPos
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+def row : FixedRow := ⟨1, (27 / 125), 0, 0, 28318, 0, 16479, 24960, 0, [⟨0, 8, 46526⟩, ⟨0, 9, -38646⟩, ⟨1, 7, 62013⟩]⟩
+
+def col0 : List Int := [215569128186140, -3502606423251120, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+def p0 : PParams := ⟨12,140,140,154,0,0,0⟩
+def d0 : Nat := 0x8000000000131ba988555000000000000007ffffffffac6f785e003d40000000000000800000007a7c95ab7e89aa00000000000007ffffffc7f15f31cce5d6b40000000000007ffffff16528ccd6b66bf3400000000000080000090255b6a77d94f9608000000000008000005b96adaa5e9eee69480000000000080014e9e3215346fcbda9d02800000000007fd8ccebbde0e4d4004c51c6d0000000000826fbf1863acb102f825f47390cfb54fac06f2285feafae93c624dd43b000d4f4a8d185eb05a5d773f3da136bc0337f9c347517f2afe344c9856bd94ad4d44761657a6e91fb1
+def cuts0 : List Nat := [1]
+
+theorem source_0 :
+    edgeInterval Cell.EP2P2.cert 0 = ((-43 / 50), (-39 / 50)) ∧
+    col0 = (List.range 11).map (combined Cell.EP2P2.cert row 0) ∧
+    row.columns.all (fun w => decide ((column Cell.EP2P2.cert w 0).length ≤ 11)) = true := by
+  decide +kernel
+
+theorem price_0 (u : ℝ) (hl : 0 ≤ u) (hr : u ≤ 1) :
+    (-363301 / 250000000) ≤ fixedPrice row col0 u ((-43 / 50) + (2 / 25)*u) := by
+  have ok : checkPoly p0 d0 0 cuts0 = true := by decide +kernel
+  have hp := (checkPoly_sound p0 d0 0 cuts0 ok u
+    (by norm_num [p0]; exact hl) (by norm_num [p0, cuts0, lastCut]; exact hr)).1
+  apply fixed_bound (by linarith) (scale := 30361448448000000000000000000000000000000000) (by norm_num) hp
+  have hc (i : Fin 13) : coefZG p0 d0 i = (![260725810621579481422788624218855670620081, -181362994329994846230878022037161797937166, -91822571914657356801448160014291084604136, 13265620235981547728479748719868483271360, -833681757796394852918006943177171271680, 27798971831019398353002425459423576064, 29722195922885828811150267594571776, 46778027468589907724748258149400576, -4739543561689964635012653467566080, -1136973898961306782017683781058560, 155270286524225545916915807944704, -6620667300102818382346803216384, 94618508457205820470220292096] : Fin 13 → Int) i := by
+    fin_cases i <;> decide +kernel
+  unfold pEvalG
+  change ∑ i ∈ Finset.range 13, (coefZG p0 d0 i : ℝ)*u^i = _
+  rw [← Fin.sum_univ_eq_sum_range]
+  simp_rw [hc]
+  norm_num [Fin.sum_univ_succ, fixedNumerator, denominator, contactProduct, seventhMean, row, col0, chebSeries, chebAcc]
+  ring
+
+def col1 : List Int := [259758881822840, -7888740270893848, 3292473018982984, -3658009531757940, -917406562782072, -50544621820412, 193592582469124, 0, 0, 0, 0]
+def p1 : PParams := ⟨12,156,154,265,8,0,0⟩
+def d1 : Nat := 0x2121987e13b785ad5e2b9a211623bb4fa8000001c1d202a36e457523bf61d47f61a0069300000023b937c03dd3d82d8a96d827d23b8000c000000202e1e484595b7cabac02d524297e7aec0000001f794b6f795876274a8d92aadf0ad7a1e3178001b1b4f7bff27c77833109dba94e7436403d06002b53fb7b005ddca26fb9e36b1cb522ec5447d001335ba2b6a4c4317ddd264a54695c6afcd08940281f72f35cede72e77e27fc250bbc65236f03081d30d1f378b351e30309141f1f030153fe671ac2079cc806b67b313210653d0365feaf163579c31ff823936b350e11f15b4eb1adfe3a70052612a20002aa8b98cdfd503450ff5b8b92d3537f64a8
+def cuts1 : List Nat := [8, 12, 14, 16, 32, 64, 96, 104, 105, 106, 108, 112, 128, 160, 192, 256]
+
+theorem source_1 :
+    edgeInterval Cell.EP2P2.cert 1 = ((-39 / 50), (57 / 100)) ∧
+    col1 = (List.range 11).map (combined Cell.EP2P2.cert row 1) ∧
+    row.columns.all (fun w => decide ((column Cell.EP2P2.cert w 1).length ≤ 11)) = true := by
+  decide +kernel
+
+theorem price_1 (u : ℝ) (hl : 0 ≤ u) (hr : u ≤ 1) :
+    (1432579 / 10000000000) ≤ fixedPrice row col1 u ((-39 / 50) + (27 / 20)*u) := by
+  have ok : checkPoly p1 d1 0 cuts1 = true := by decide +kernel
+  have hp := (checkPoly_sound p1 d1 0 cuts1 ok u
+    (by norm_num [p1]; exact hl) (by norm_num [p1, cuts1, lastCut]; exact hr)).1
+  apply fixed_bound (by linarith) (scale := 242891587584000000000000000000000000000000000) (by norm_num) hp
+  have hc (i : Fin 13) : coefZG p1 d1 i = (![232258130338580148594284124867738233431208, -10956679223113958796730964000386206862778070, 169762798391317785178433640074627884829211075, -1002390451633044218095755960047155228301692500, 2898328930030049178332410336846898876524725000, -4563670179160535178469239223553386050550200000, 4041985460595477387009236677118036177748000000, -1745994354329965389756081767688022298280000000, -187751827982382364413055278050174964000000000, 64279515033430716462695713290977280000000000, 1328591672895202904768612410606878720000000000, -1386652469660301029842905684155596800000000000, 403637458226465201547467754252288000000000000] : Fin 13 → Int) i := by
+    fin_cases i <;> decide +kernel
+  unfold pEvalG
+  change ∑ i ∈ Finset.range 13, (coefZG p1 d1 i : ℝ)*u^i = _
+  rw [← Fin.sum_univ_eq_sum_range]
+  simp_rw [hc]
+  norm_num [Fin.sum_univ_succ, fixedNumerator, denominator, contactProduct, seventhMean, row, col1, chebSeries, chebAcc]
+  ring
+
+def col2 : List Int := [-34424303642963, -7948326927714281, 3121615376123845, -3657793674137536, -938320359223454, -158664668233267, 107360163339624, 0, 0, 0, 0]
+def p2 : PParams := ⟨12,152,152,263,8,0,0⟩
+def d2 : Nat := 0x890cc3f09dbc2d6af15cd108b11dda7d40000060e90151b722ba91dfb0ea3fb0d003498000009dc9be01ee9ec16c54b6c13e91dc00060000008170f2422cadbe55d6016a9214bf3d7600000078ebc4f753c7b37d9ff9b8accfb2881b12180068b845cefe441d450f670447b05567722410c0b7768011aeed99c31bb4862297dc6bb858198041936fe9742f913142d69af1cdb54d38ef3464a8785ebf08142deac8e0c09b3c27af6563c03d717302b95ea341a8c35393febe5c5625060e548292671507687f3f7b74552c015aa291f841497fd8ba06b77123cd563e2c2a82627ddb0a6b368000bc0810682e25f98819bbc3967c5def9418
+def cuts2 : List Nat := [8, 10, 11, 12, 16, 32, 64, 128, 160, 176, 180, 182, 184, 192, 256]
+
+theorem source_2 :
+    edgeInterval Cell.EP2P2.cert 2 = ((-39 / 50), (57 / 100)) ∧
+    col2 = (List.range 11).map (combined Cell.EP2P2.cert row 2) ∧
+    row.columns.all (fun w => decide ((column Cell.EP2P2.cert w 2).length ≤ 11)) = true := by
+  decide +kernel
+
+theorem price_2 (u : ℝ) (hl : 0 ≤ u) (hr : u ≤ 1) :
+    (564817 / 5000000000) ≤ fixedPrice row col2 u ((-39 / 50) + (27 / 20)*u) := by
+  have ok : checkPoly p2 d2 0 cuts2 = true := by decide +kernel
+  have hp := (checkPoly_sound p2 d2 0 cuts2 ok u
+    (by norm_num [p2]; exact hl) (by norm_num [p2, cuts2, lastCut]; exact hr)).1
+  apply fixed_bound (by linarith) (scale := 121445793792000000000000000000000000000000000) (by norm_num) hp
+  have hc (i : Fin 13) : coefZG p2 d2 i = (![63983803994879293881378610666901343278104, -3421189989170066670703201545080646155998410, 57354961179144540670414323345371727448785225, -324492338132506717144461293894007606826627500, 902515522720021579383524502188956182647128125, -1392103359819338047434309485042913118048537500, 1236863815307252557108719824765072776374000000, -519165469528781468656536157434099039765000000, -157867550296038804867637563341493732000000000, 32139757516715358231347856645488640000000000, 664295836447601452384306205303439360000000000, -693326234830150514921452842077798400000000000, 201818729113232600773733877126144000000000000] : Fin 13 → Int) i := by
+    fin_cases i <;> decide +kernel
+  unfold pEvalG
+  change ∑ i ∈ Finset.range 13, (coefZG p2 d2 i : ℝ)*u^i = _
+  rw [← Fin.sum_univ_eq_sum_range]
+  simp_rw [hc]
+  norm_num [Fin.sum_univ_succ, fixedNumerator, denominator, contactProduct, seventhMean, row, col2, chebSeries, chebAcc]
+  ring
+
+def col3 : List Int := [-1483830812005038, -7363392391989564, 3705267582866262, -3322480907153478, -675675641905320, 93649184590962, 190469784696744, 0, 0, 0, 0]
+def p3 : PParams := ⟨12,156,153,264,8,0,0⟩
+def d3 : Nat := 0x1090cc3f09dbc2d6af15cd108b11dda7d4000000e0e90151b722ba91dfb0ea3fb0d0034980000011dc9be01ee9ec16c54b6c13e91dc000600000010170f2422cadbe55d6016a9214bf3d760000000fbafc153d9eacb894aaaef00b399e89083d8000daa9003aa2ce7d3feebf5e4ea534ce54fec38015345bdece1656c2c898027a764aac5d5bbafc00a6c8c4b6dd477fedf318649126afec2994664013516760f941741d668ed68ef9fb2f622470da20ef2438ad6b0c95c650f22e295d14ecd8994f1e10284f3dfedb06d60730fa1d99a34f025db33650ffdf6a7c9492ef74655d54661cefd7bd141b7e1000084768673fae8c324b25efe5e61c5f08bb8
+def cuts3 : List Nat := [8, 9, 10, 12, 16, 32, 64, 80, 88, 92, 96, 128, 160, 176, 180, 182, 184, 192, 256]
+
+theorem source_3 :
+    edgeInterval Cell.EP2P2.cert 3 = ((-39 / 50), (57 / 100)) ∧
+    col3 = (List.range 11).map (combined Cell.EP2P2.cert row 3) ∧
+    row.columns.all (fun w => decide ((column Cell.EP2P2.cert w 3).length ≤ 11)) = true := by
+  decide +kernel
+
+theorem price_3 (u : ℝ) (hl : 0 ≤ u) (hr : u ≤ 1) :
+    (-193063 / 5000000000) ≤ fixedPrice row col3 u ((-39 / 50) + (27 / 20)*u) := by
+  have ok : checkPoly p3 d3 0 cuts3 = true := by decide +kernel
+  have hp := (checkPoly_sound p3 d3 0 cuts3 ok u
+    (by norm_num [p3]; exact hl) (by norm_num [p3, cuts3, lastCut]; exact hr)).1
+  apply fixed_bound (by linarith) (scale := 121445793792000000000000000000000000000000000) (by norm_num) hp
+  have hc (i : Fin 13) : coefZG p3 d3 i = (![45074819457201722401687439402252905778104, -2838469909142852913711304797491534827873410, 56183298407211172205659178835102562409722725, -375957339756655362031854112817004127822721250, 1183896139839270006111288994216715734649081250, -1989577672269044504178835194891317048712600000, 1857037227442812127341247288296566916999000000, -832706263281132251402464948480241617890000000, -96193290000365053317036977403993732000000000, 32139757516715358231347856645488640000000000, 664295836447601452384306205303439360000000000, -693326234830150514921452842077798400000000000, 201818729113232600773733877126144000000000000] : Fin 13 → Int) i := by
+    fin_cases i <;> decide +kernel
+  unfold pEvalG
+  change ∑ i ∈ Finset.range 13, (coefZG p3 d3 i : ℝ)*u^i = _
+  rw [← Fin.sum_univ_eq_sum_range]
+  simp_rw [hc]
+  norm_num [Fin.sum_univ_succ, fixedNumerator, denominator, contactProduct, seventhMean, row, col3, chebSeries, chebAcc]
+  ring
+
+def bounds : List Rat := [(-363301 / 250000000), (1432579 / 10000000000), (564817 / 5000000000), (-193063 / 5000000000)]
+
+theorem balance_positive :
+    0 < fixedBalance .EP2P2 row bounds ∧ bounds.length = (counts .EP2P2).pairCounts.length ∧
+    0 < row.a ∧ row.a ≤ 1 ∧ 0 ≤ row.μ0 ∧ 0 ≤ row.μ1 ∧ 0 ≤ row.μ2 ∧
+    0 ≤ row.μ3 ∧ 0 ≤ row.μ4 ∧ 0 ≤ row.μ5 ∧ 0 ≤ row.μ6 := by
+  decide +kernel
+
+end Riesz10S3.CellCert.FixedEP2P2

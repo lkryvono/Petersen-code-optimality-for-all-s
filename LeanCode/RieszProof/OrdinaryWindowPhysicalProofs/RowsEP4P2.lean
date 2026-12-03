@@ -1,0 +1,23 @@
+import RieszProof.OrdinaryPhysicalKernelBridge
+import RieszProof.OrdinaryWindowPhysicalProofs.EP4P2W0
+import RieszProof.OrdinaryWindowPhysicalProofs.EP4P2W1
+import RieszProof.OrdinaryWindowPhysicalProofs.EP4P2W2
+import RieszProof.OrdinaryWindowPhysicalProofs.EP4P2W3
+namespace Riesz10S3.Ordinary
+open CellCert WindowPoly
+noncomputable section
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+theorem physicalRows_EP4P2 (w : Window) (hw : w ∈ windows .EP4P2) : PhysicalRowOK .EP4P2 (columnRow w) := by
+  obtain ⟨j,hj,rfl⟩ := List.getElem_of_mem hw
+  have allRows : ∀ k : Fin 4, PhysicalRowOK .EP4P2 (columnRow ((windows .EP4P2)[k.val]'k.isLt)) := by
+    intro k
+    fin_cases k
+    · exact physical_EP4P2W0
+    · exact physical_EP4P2W1
+    · exact physical_EP4P2W2
+    · exact physical_EP4P2W3
+  exact allRows ⟨j,hj⟩
+
+end
+end Riesz10S3.Ordinary
