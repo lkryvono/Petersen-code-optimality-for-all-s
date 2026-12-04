@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "PetersenRiesz.riesz_minimizers"
+  ],
+  "definition_names": [
+    "PetersenRiesz.Point",
+    "PetersenRiesz.Cloud",
+    "PetersenRiesz.Admissible",
+    "PetersenRiesz.Congruent",
+    "PetersenRiesz.pairPotential",
+    "PetersenRiesz.energy",
+    "PetersenRiesz.simplexVertex",
+    "PetersenRiesz.edgePoint",
+    "PetersenRiesz.P",
+    "PetersenRiesz.Q",
+    "PetersenRiesz.pentagonValue",
+    "PetersenRiesz.minimumValue"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

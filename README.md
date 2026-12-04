@@ -69,8 +69,8 @@ For example $m_Q(0)=-5\log 5-\frac{25}{2}\log 2$, and $m_Q(2)=m_P(2)=\frac{45}{2
 and $m(s)=m_P(s)$ for $s>2$. The configurations $P$ and $Q$ from above have the following
 properties:
 
-1. $P$ and $Q$ consist of 10 distinct points of $S^3$, and $P$ does not arise from $Q$ by an
-   orthogonal transformation and a relabelling of the points.
+1. $P$ and $Q$ are admissible for $s$, and $P$ does not arise from $Q$ by an orthogonal
+   transformation and a relabelling of the points.
 2. Every configuration $Y$ of 10 points on $S^3$ that is admissible for $s$ satisfies
    $E_s(Y)\ge m(s)$.
 3. Equality $E_s(Y)=m(s)$ holds if and only if $s\ge 2$ and $Y$ arises from $P$, or $s\le 2$ and
@@ -78,7 +78,7 @@ properties:
 
 `PetersenRiesz.riesz_minimizers` is the Lean formulation of this theorem. The following
 declaration is from [Showcase.lean](Showcase.lean), which contains all definitions that the
-statement uses.
+statement uses and imports only Mathlib.
 
 ```lean
 theorem riesz_minimizers (s : ℝ) (hs : -2 < s) :
@@ -91,9 +91,10 @@ theorem riesz_minimizers (s : ℝ) (hs : -2 < s) :
 
 <table><tr><td>
 
-**Dependencies:** The proof of `PetersenRiesz.riesz_minimizers` compiles and depends only on
-`propext`, `Classical.choice` and `Quot.sound`; [Showcase.lean](Showcase.lean) tests this. No file
-of the repository uses `sorry`, `native_decide` or an additional axiom.
+**Dependencies:** The proof of `PetersenRiesz.riesz_minimizers` in
+[Showcase_WithProofs.lean](Showcase_WithProofs.lean) compiles and depends only on `propext`,
+`Classical.choice` and `Quot.sound`, Lean's three standard axioms; the file tests this. No file of
+the proof uses `sorry`, `native_decide` or an additional axiom.
 
 </td></tr></table>
 
@@ -102,10 +103,7 @@ of the repository uses `sorry`, `native_decide` or an additional axiom.
 [AnalyticArguments/analytic_arguments.pdf](AnalyticArguments/analytic_arguments.pdf) contains the
 proof in the form that Lean verifies: the theorem, the statements that Lean takes from finite
 certificates, and the analytic arguments that lead from these statements to the theorem, with a
-table of their Lean theorems.
-[AnalyticArguments/detailed_proof.pdf](AnalyticArguments/detailed_proof.pdf) contains the same
-proof with all computations and with the Lean theorem after each statement. The proof has three
-parts.
+table of their Lean theorems. The proof has three parts.
 
 * **$s=2$.** The harmonic theorem of
   [Harmonic-Energy-10-Points-S3](https://github.com/lukasliehr/Harmonic-Energy-10-Points-S3):
@@ -121,11 +119,13 @@ parts.
 
 ## Lean entry points
 
-- [Showcase.lean](Showcase.lean): the definitions and the statement of the theorem,
-  `PetersenRiesz.riesz_minimizers`, followed by a test of its axioms. Its proof is the theorem of
-  the next file, so Lean checks that the definitions of the two files agree.
-- [Showcase_WithProofs.lean](Showcase_WithProofs.lean): `PetersenRiesz.Verified.riesz_minimizers`,
-  the same statement proved from the theorems of the three cases of the exponent.
+- [Showcase.lean](Showcase.lean): the definitions and the statement of the theorem, with `sorry`
+  in place of the proof. Mathlib is its only import.
+- [Showcase_WithProofs.lean](Showcase_WithProofs.lean): the same definitions and the same
+  statement with the complete proof, followed by a test of its axioms. The proof is
+  `PetersenRiesz.Verified.riesz_minimizers`, which joins the theorems of the three cases of the
+  exponent below; Lean checks there that the definitions of the file unfold to those of the
+  proof.
 - [LeanCode/Subharmonic/Main.lean](LeanCode/Subharmonic/Main.lean): the case $-2<s<2$,
   `Subharmonic.pentagons_minimize`.
 - [LeanCode/RieszProof/Superharmonic.lean](LeanCode/RieszProof/Superharmonic.lean): the cases
@@ -136,14 +136,16 @@ parts.
   `Harmonic10S3.harmonic_energy_10_points_S3`, and
   [Certificates/Theorem/Harmonic10.lean](Certificates/Theorem/Harmonic10.lean), which derives it
   from the certificates of the cells.
+- [comparator.json](comparator.json): Comparator configuration for the theorem and its
+  definitions in the two showcase files.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| [Showcase.lean](Showcase.lean) | The statement of the main theorem with all its definitions. |
-| [Showcase_WithProofs.lean](Showcase_WithProofs.lean) | The proof of the main theorem from the theorems of the three cases. |
-| [AnalyticArguments](AnalyticArguments) | The proof in the form that Lean verifies: a short note and the detailed version (TeX and PDF). |
+| [Showcase.lean](Showcase.lean) | The statement of the main theorem, self-contained on the basis of Mathlib. |
+| [Showcase_WithProofs.lean](Showcase_WithProofs.lean) | The same statement with its proof. |
+| [AnalyticArguments](AnalyticArguments) | The proof in the form that Lean verifies (TeX and PDF). |
 | [LeanCode/RieszProof](LeanCode/RieszProof) | The cases $s=2$ and $s>2$: 2,197 Lean modules, the analytic arguments, the checkers of the scalar inequalities and their certificates. |
 | [LeanCode/Subharmonic](LeanCode/Subharmonic) | The case $-2<s<2$: 109 Lean modules, the analytic arguments and the certificates of the moment inequalities and of the cells. |
 | [LeanCode/S3N10](LeanCode/S3N10) | The harmonic theorem: statement, checker of the cells, soundness theorems, analytic part. |
@@ -163,7 +165,8 @@ lake exe cache get
 lake build
 ```
 
-in the root of the repository. A complete build compiles the 4,394 Lean files of this repository
+in the root of the repository. `Showcase.lean` produces one expected `sorry` warning. A complete
+build compiles the 4,394 Lean files of this repository
 on top of Mathlib. The largest imports open thousands of certificate files. On a Linux machine
 with limited memory or file handles, use the following in place of the second command to compile
 one module at a time.
@@ -173,8 +176,8 @@ ulimit -Sn "$(ulimit -Hn)"
 LEAN_NUM_THREADS=1 lake build
 ```
 
-To typeset the proof, run `pdflatex analytic_arguments.tex` and `pdflatex detailed_proof.tex` in
-[AnalyticArguments](AnalyticArguments), each until the cross-references are stable.
+To typeset the proof, run `pdflatex analytic_arguments.tex` in
+[AnalyticArguments](AnalyticArguments) until the cross-references are stable.
 
 ## Sources
 

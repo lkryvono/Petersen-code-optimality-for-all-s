@@ -4,8 +4,7 @@ The arguments of the proof.
 
 | File | Contents |
 | --- | --- |
-| [analytic_arguments.pdf](analytic_arguments.pdf), [analytic_arguments.tex](analytic_arguments.tex) | The proof in the form that Lean verifies, in 28 pages: the theorem, the statements that Lean takes from the certificates, the analytic arguments, and a table of their Lean theorems. Evaluations of explicit numerical expressions are omitted. |
-| [detailed_proof.pdf](detailed_proof.pdf), [detailed_proof.tex](detailed_proof.tex) | The same proof with all computations (182 pages). |
+| [analytic_arguments.pdf](analytic_arguments.pdf), [analytic_arguments.tex](analytic_arguments.tex) | The proof in the form that Lean verifies, in 28 pages: the theorem, the statements that Lean takes from the certificates, the analytic arguments, and a table of their Lean theorems. Evaluations of explicit numerical expressions are omitted; Lean carries them out. |
 
 The proof treats three cases of the exponent: $s=2$, $s>2$ and $-2<s<2$. A statement that the
 Lean kernel obtains by a finite computation on a certificate is called a computational statement.
@@ -40,8 +39,3 @@ Lean kernel obtains by a finite computation on a certificate is called a computa
   and the main theorem. The Lean files are those of
   [LeanCode/Subharmonic](../LeanCode/Subharmonic).
 * Section 13 lists the Lean theorems of all statements of the note and what the theorem rests on.
-
-The detailed version adds every numerical step of the proofs and the name of the Lean theorem
-after each statement. Its Appendices A to C contain the proof of the harmonic theorem, Appendix D
-describes the forms of the certificates and what the Lean kernel checks, and Appendix E lists the
-82 cells.
